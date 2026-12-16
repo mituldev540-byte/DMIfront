@@ -1,0 +1,10 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+class Employee extends Authenticatable
+{
+      protected $table = 'employees';
+    protected $fillable = ['Sun2','Sun','Sun3','Sun4','Sun5','Sun6','Sun7','Sat2','Sat','Sat3','Sat4','Sat5','Sat6','Sat7','Fri2','Fri','Fri3','Fri4','Fri5','Fri6','Fri7','Thu2','Thu','Thu3','Thu4','Thu5','Thu6','Thu7','Wed2','Wed','Wed3','Wed4','Wed5','Wed6','Wed7','Tue2','Tue','Tue3','Tue4','Tue5','Tue6','Tue7','Mon2','Mon3','Mon3','Mon4','Mon5','Mon6','Mon7','schedule_out_times','schedule_in_timesu','schedule_out_times','schedule_in_times','schedule_out_timef','schedule_in_timef','schedule_out_timeth','schedule_in_timeth','time_period_endw','time_period_startw','time_period_endt','time_period_startt','time_period_startm','time_period_endm','Mon','entity','employee_id','firstName','middleName','lastName','address1','address2','city','stateId','zip','countryId','telephoneNo1','telephoneNo1Type','telephoneNo2','telephoneNo2Type','email','photo','ext1','ext2','hiremonth','hireday','hireyear','termimonth','agreement','termiyear','tnote','rehiremonth','rehireday','rehireyear','branch_city','branch_name','position','note','first_rev_day','reviewmonth','reviewday','reviewyear','hiring_comments','pay_method','pay_scale','fields','pay_frequency','gender','marital','month','type_agreement','resume','pf1','pfid1','pf2','pfid2','epname','relation','eaddress1','ecity','estate','ezipcode','etelephone1','eteletype1','eext1','etelephone2','eteletype2','eext2','comments1','uname','password','question1','answer1','question2','answer2','question3','answer3','work_responsibility','employee_rules','reset','status','created_at','updated_at','check','firstName_1','middleName_1','lastName_1','address11','efax','eemail','effective_date','client_emp_rights_add','client_emp_rights_edit','client_emp_rights_view','client_emp_rights_delete','reset_psw_flag','reset_psw_date','personalemail'];
+}

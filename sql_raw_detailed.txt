@@ -1,0 +1,1519 @@
+app/Http/Controllers/customerss/CustomerApiController.php-7721-        ->orWhere('employees.mname', 'LIKE', $searchValue)
+app/Http/Controllers/customerss/CustomerApiController.php-7722-        ->orWhere('employees.lname', 'LIKE', $searchValue)
+app/Http/Controllers/customerss/CustomerApiController.php:7723:        ->orWhereRaw(
+app/Http/Controllers/customerss/CustomerApiController.php-7724-            "CONCAT(employees.fname, ' ', employees.mname, ' ', employees.lname) LIKE ?",
+app/Http/Controllers/customerss/CustomerApiController.php-7725-            [$searchValue]
+app/Http/Controllers/customerss/CustomerApiController.php-7726-        )
+app/Http/Controllers/customerss/CustomerApiController.php-7727-
+app/Http/Controllers/customerss/CustomerApiController.php-7728-        // Insurance Company
+--
+app/Http/Controllers/customerss/CustomerApiController.php-7734-        ->orWhere('agents.fname', 'LIKE', $searchValue)
+app/Http/Controllers/customerss/CustomerApiController.php-7735-        ->orWhere('agents.lname', 'LIKE', $searchValue)
+app/Http/Controllers/customerss/CustomerApiController.php:7736:        ->orWhereRaw(
+app/Http/Controllers/customerss/CustomerApiController.php-7737-            "CONCAT(agents.fname, ' ', agents.lname) LIKE ?",
+app/Http/Controllers/customerss/CustomerApiController.php-7738-            [$searchValue]
+app/Http/Controllers/customerss/CustomerApiController.php-7739-        )
+app/Http/Controllers/customerss/CustomerApiController.php-7740-
+app/Http/Controllers/customerss/CustomerApiController.php-7741-        // Member
+--
+app/Http/Controllers/customerss/CustomerApiController.php-7743-        ->orWhere('members.fname', 'LIKE', $searchValue)
+app/Http/Controllers/customerss/CustomerApiController.php-7744-        ->orWhere('members.lname', 'LIKE', $searchValue)
+app/Http/Controllers/customerss/CustomerApiController.php:7745:        ->orWhereRaw(
+app/Http/Controllers/customerss/CustomerApiController.php-7746-            "CONCAT(members.fname, ' ', members.lname) LIKE ?",
+app/Http/Controllers/customerss/CustomerApiController.php-7747-            [$searchValue]
+app/Http/Controllers/customerss/CustomerApiController.php-7748-        );
+app/Http/Controllers/customerss/CustomerApiController.php-7749-    });
+app/Http/Controllers/customerss/CustomerApiController.php-7750-
+--
+app/Http/Controllers/customerss/CustomerDashboardController.php-52-        $nextYear = date('Y', strtotime('+1 year'));
+app/Http/Controllers/customerss/CustomerDashboardController.php-53-        $admin_license = DB::table('admin_license')
+app/Http/Controllers/customerss/CustomerDashboardController.php:54:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])  // Filter for current and future licenses
+app/Http/Controllers/customerss/CustomerDashboardController.php:55:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])     // Skip records beyond next year
+app/Http/Controllers/customerss/CustomerDashboardController.php-56-        ->where('type', 'Business License')     // Filter for Business License
+app/Http/Controllers/customerss/CustomerDashboardController.php-57-        ->get();
+app/Http/Controllers/customerss/CustomerDashboardController.php-58-    
+app/Http/Controllers/customerss/CustomerDashboardController.php-59-    $admin_licenseProfessional = DB::table('admin_license')
+app/Http/Controllers/customerss/CustomerDashboardController.php:60:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])  // Filter for current and future licenses
+app/Http/Controllers/customerss/CustomerDashboardController.php:61:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])     // Skip records beyond next year
+app/Http/Controllers/customerss/CustomerDashboardController.php-62-        ->where('type', 'Professional License')     // Filter for Professional License
+app/Http/Controllers/customerss/CustomerDashboardController.php-63-        ->get();
+app/Http/Controllers/customerss/CustomerDashboardController.php-64-
+app/Http/Controllers/customerss/CustomerDashboardController.php-65-        $Insurancelicense = DB::table('Insurancelicense')->get();
+app/Http/Controllers/customerss/CustomerDashboardController.php-66-
+--
+app/Http/Controllers/customerss/AppointmentController.php-131-        $work_type_emp = DB::table('employees')
+app/Http/Controllers/customerss/AppointmentController.php-132-                ->select('id', 'fname', 'mname', 'lname')
+app/Http/Controllers/customerss/AppointmentController.php:133:                ->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])
+app/Http/Controllers/customerss/AppointmentController.php-134-                ->get();
+app/Http/Controllers/customerss/AppointmentController.php-135-
+app/Http/Controllers/customerss/AppointmentController.php-136-
+app/Http/Controllers/customerss/AppointmentController.php-137-
+app/Http/Controllers/customerss/AppointmentController.php-138-        $list = '<option value="">Select</option>';
+--
+app/Http/Controllers/customerss/AppointmentController.php-217-
+app/Http/Controllers/customerss/AppointmentController.php-218-       $employee1 = DB::Table('empschedules')
+app/Http/Controllers/customerss/AppointmentController.php:219:            ->selectRaw(
+app/Http/Controllers/customerss/AppointmentController.php-220-                'TIMEDIFF(emp_out,emp_in) as total,
+app/Http/Controllers/customerss/AppointmentController.php-221-                TIMEDIFF(launch_out,launch_in) as breaktime,
+app/Http/Controllers/customerss/AppointmentController.php-222-                TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,
+app/Http/Controllers/customerss/AppointmentController.php-223-                emp_out,
+app/Http/Controllers/customerss/AppointmentController.php-224-                launch_in,
+--
+app/Http/Controllers/customerss/AppointmentController.php-550-        $work_type_emp = DB::table('employees')
+app/Http/Controllers/customerss/AppointmentController.php-551-            ->select('id', 'fname', 'mname', 'lname')
+app/Http/Controllers/customerss/AppointmentController.php:552:            ->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])
+app/Http/Controllers/customerss/AppointmentController.php-553-            ->get();
+app/Http/Controllers/customerss/AppointmentController.php-554-
+app/Http/Controllers/customerss/AppointmentController.php-555-
+app/Http/Controllers/customerss/AppointmentController.php-556-
+app/Http/Controllers/customerss/AppointmentController.php-557-        $list = '<option value="">Select</option>';
+--
+app/Http/Controllers/customerss/AppointmentController.php-2916-
+app/Http/Controllers/customerss/AppointmentController.php-2917-        $employee1 = DB::Table('empschedules')
+app/Http/Controllers/customerss/AppointmentController.php:2918:            ->selectRaw(
+app/Http/Controllers/customerss/AppointmentController.php-2919-                'TIMEDIFF(emp_out,emp_in) as total,
+app/Http/Controllers/customerss/AppointmentController.php-2920-                TIMEDIFF(launch_out,launch_in) as breaktime,
+app/Http/Controllers/customerss/AppointmentController.php-2921-                TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,
+app/Http/Controllers/customerss/AppointmentController.php-2922-                emp_out,
+app/Http/Controllers/customerss/AppointmentController.php-2923-                launch_in,
+--
+app/Http/Controllers/customerss/MemberInsuranceController.php-87-        $insurance = insurance_admin::orderBy('id', 'desc')->get();
+app/Http/Controllers/customerss/MemberInsuranceController.php-88-
+app/Http/Controllers/customerss/MemberInsuranceController.php:89:        $insurancelife = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)',['Life-Health'])->get();
+app/Http/Controllers/customerss/MemberInsuranceController.php-90-
+app/Http/Controllers/customerss/MemberInsuranceController.php:91:            $insuranceProperty = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)',['Property-Casualty'])->get();
+app/Http/Controllers/customerss/MemberInsuranceController.php-92-
+app/Http/Controllers/customerss/MemberInsuranceController.php:93:            $insuranceAnnuity = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)',['Annuity'])->get();
+app/Http/Controllers/customerss/MemberInsuranceController.php-94-
+app/Http/Controllers/customerss/MemberInsuranceController.php:95:            $insuranceBond = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)',['Bond'])->get();
+app/Http/Controllers/customerss/MemberInsuranceController.php-96-
+app/Http/Controllers/customerss/MemberInsuranceController.php-97-        return view('customers/insurance/insurance',compact('insurance','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond'));
+app/Http/Controllers/customerss/MemberInsuranceController.php-98-
+app/Http/Controllers/customerss/MemberInsuranceController.php-99-    }
+app/Http/Controllers/customerss/MemberInsuranceController.php-100-
+--
+app/Http/Controllers/customerss/MemberInsuranceController.php-1372-            ->select(
+app/Http/Controllers/customerss/MemberInsuranceController.php-1373-                'insurancecompany.*',
+app/Http/Controllers/customerss/MemberInsuranceController.php:1374:                DB::raw('GROUP_CONCAT(insurance_product.product_id) as product_ids')
+app/Http/Controllers/customerss/MemberInsuranceController.php-1375-            )
+app/Http/Controllers/customerss/MemberInsuranceController.php-1376-            ->leftJoin(
+app/Http/Controllers/customerss/MemberInsuranceController.php-1377-                'insurance_product',
+app/Http/Controllers/customerss/MemberInsuranceController.php-1378-                'insurancecompany.id',
+app/Http/Controllers/customerss/MemberInsuranceController.php-1379-                '=',
+--
+app/Http/Controllers/admin/MemberhistoryController.php-149-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-150-                    ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:151:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-152-                        "MONTH(STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-153-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-154-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:155:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-156-                        "YEAR(STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-157-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-158-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-159-                    ->select('commercial_industry.*')
+app/Http/Controllers/admin/MemberhistoryController.php-160-                    ->groupBy('commercial_industry.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-169-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-170-                    ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:171:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-172-                        "MONTH(STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-173-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-174-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:175:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-176-                        "YEAR(STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-177-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-178-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-179-                    ->select('commercial_bond.*')
+app/Http/Controllers/admin/MemberhistoryController.php-180-                    ->groupBy('commercial_bond.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-189-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-190-                    ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:191:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-192-                        "MONTH(STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-193-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-194-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:195:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-196-                        "YEAR(STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-197-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-198-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-199-                    ->select('commercial_health.*')
+app/Http/Controllers/admin/MemberhistoryController.php-200-                    ->groupBy('commercial_health.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-209-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-210-                    ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:211:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-212-                        "MONTH(STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-213-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-214-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:215:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-216-                        "YEAR(STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-217-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-218-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-219-                    ->select('commercial_life.*')
+app/Http/Controllers/admin/MemberhistoryController.php-220-                    ->groupBy('commercial_life.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-258-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-259-                            ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:260:                            ->whereRaw("YEAR(STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')) = ?",[(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-261-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-262-                            ->select('commercial_industry.*')
+app/Http/Controllers/admin/MemberhistoryController.php-263-                            ->groupBy('commercial_industry.id')
+app/Http/Controllers/admin/MemberhistoryController.php-264-                            ->get();
+app/Http/Controllers/admin/MemberhistoryController.php-265-
+--
+app/Http/Controllers/admin/MemberhistoryController.php-273-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-274-                            ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:275:                            ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-276-                                "YEAR(STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-277-                                [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-278-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-279-                            ->select('commercial_bond.*')
+app/Http/Controllers/admin/MemberhistoryController.php-280-                            ->groupBy('commercial_bond.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-290-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-291-                            ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:292:                            ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-293-                                "YEAR(STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-294-                                [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-295-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-296-                            ->select('commercial_health.*')
+app/Http/Controllers/admin/MemberhistoryController.php-297-                            ->groupBy('commercial_health.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-307-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-308-                            ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php:309:                            ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-310-                                "YEAR(STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-311-                                [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-312-                            )
+app/Http/Controllers/admin/MemberhistoryController.php-313-                            ->select('commercial_life.*')
+app/Http/Controllers/admin/MemberhistoryController.php-314-                            ->groupBy('commercial_life.id')
+--
+app/Http/Controllers/admin/MemberhistoryController.php-329-                    ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-330-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:331:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-332-                        "MONTH(STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-333-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-334-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:335:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-336-                        "YEAR(STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-337-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-338-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-339-                    ->select('commercial_industry.*')
+app/Http/Controllers/admin/MemberhistoryController.php-340-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-350-                    ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-351-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:352:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-353-                        "MONTH(STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-354-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-355-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:356:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-357-                        "YEAR(STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-358-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-359-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-360-                    ->select('commercial_bond.*')
+app/Http/Controllers/admin/MemberhistoryController.php-361-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-371-                    ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-372-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:373:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-374-                        "MONTH(STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-375-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-376-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:377:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-378-                        "YEAR(STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-379-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-380-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-381-                    ->select('commercial_health.*')
+app/Http/Controllers/admin/MemberhistoryController.php-382-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-392-                    ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-393-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:394:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-395-                        "MONTH(STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-396-                        [(int) $request->Month]
+app/Http/Controllers/admin/MemberhistoryController.php-397-                    )
+app/Http/Controllers/admin/MemberhistoryController.php:398:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-399-                        "YEAR(STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-400-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-401-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-402-                    ->select('commercial_life.*')
+app/Http/Controllers/admin/MemberhistoryController.php-403-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-413-                    ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-414-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:415:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-416-                        "YEAR(STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-417-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-418-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-419-                    ->select('commercial_industry.*')
+app/Http/Controllers/admin/MemberhistoryController.php-420-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-430-                    ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-431-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:432:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-433-                        "YEAR(STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-434-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-435-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-436-                    ->select('commercial_bond.*')
+app/Http/Controllers/admin/MemberhistoryController.php-437-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-447-                    ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-448-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:449:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-450-                        "YEAR(STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-451-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-452-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-453-                    ->select('commercial_health.*')
+app/Http/Controllers/admin/MemberhistoryController.php-454-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-464-                    ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-465-                    ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:466:                    ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-467-                        "YEAR(STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')) = ?",
+app/Http/Controllers/admin/MemberhistoryController.php-468-                        [(int) $request->Year]
+app/Http/Controllers/admin/MemberhistoryController.php-469-                    )
+app/Http/Controllers/admin/MemberhistoryController.php-470-                    ->select('commercial_life.*')
+app/Http/Controllers/admin/MemberhistoryController.php-471-                    ->get();
+--
+app/Http/Controllers/admin/MemberhistoryController.php-481-                        ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-482-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:483:                        ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-484-                            "STR_TO_DATE(commercial_industry.transactiondate, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-485-                            BETWEEN STR_TO_DATE(?, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-486-                            AND STR_TO_DATE(?, '%m/%d/%Y')",
+app/Http/Controllers/admin/MemberhistoryController.php-487-                            [
+app/Http/Controllers/admin/MemberhistoryController.php-488-                                $request->fromDate,
+--
+app/Http/Controllers/admin/MemberhistoryController.php-503-                        ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-504-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:505:                        ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-506-                            "STR_TO_DATE(commercial_bond.transactiondate, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-507-                            BETWEEN STR_TO_DATE(?, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-508-                            AND STR_TO_DATE(?, '%m/%d/%Y')",
+app/Http/Controllers/admin/MemberhistoryController.php-509-                            [
+app/Http/Controllers/admin/MemberhistoryController.php-510-                                $request->fromDate,
+--
+app/Http/Controllers/admin/MemberhistoryController.php-525-                        ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-526-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:527:                        ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-528-                            "STR_TO_DATE(commercial_health.transactiondate, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-529-                            BETWEEN STR_TO_DATE(?, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-530-                            AND STR_TO_DATE(?, '%m/%d/%Y')",
+app/Http/Controllers/admin/MemberhistoryController.php-531-                            [
+app/Http/Controllers/admin/MemberhistoryController.php-532-                                $request->fromDate,
+--
+app/Http/Controllers/admin/MemberhistoryController.php-547-                        ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/admin/MemberhistoryController.php-548-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/admin/MemberhistoryController.php:549:                        ->whereRaw(
+app/Http/Controllers/admin/MemberhistoryController.php-550-                            "STR_TO_DATE(commercial_life.transactiondate, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-551-                            BETWEEN STR_TO_DATE(?, '%m/%d/%Y')
+app/Http/Controllers/admin/MemberhistoryController.php-552-                            AND STR_TO_DATE(?, '%m/%d/%Y')",
+app/Http/Controllers/admin/MemberhistoryController.php-553-                            [
+app/Http/Controllers/admin/MemberhistoryController.php-554-                                $request->fromDate,
+--
+app/Http/Controllers/admin/AppointmentController.php-167-        $end = date('Y-m-d',strtotime($request->enddate));
+app/Http/Controllers/admin/AppointmentController.php-168-
+app/Http/Controllers/admin/AppointmentController.php:169:        $employee1 = DB::Table('empschedules')->selectRaw('TIMEDIFF(emp_out,emp_in) as total,TIMEDIFF(launch_out,launch_in) as breaktime,TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,emp_out,launch_in,launch_out,emp_in,ip_address,note,emp_in_date,id,employee_id,launch_out_second,launch_in_second')->whereBetween('emp_in_date', [$start, $end])->get();
+app/Http/Controllers/admin/AppointmentController.php-170-
+app/Http/Controllers/admin/AppointmentController.php-171-
+app/Http/Controllers/admin/AppointmentController.php-172-
+app/Http/Controllers/admin/AppointmentController.php-173-        $sum = 0; 
+app/Http/Controllers/admin/AppointmentController.php-174-
+--
+app/Http/Controllers/admin/AppointmentController.php-477-
+app/Http/Controllers/admin/AppointmentController.php-478-
+app/Http/Controllers/admin/AppointmentController.php:479:        $work_type_emp =DB::table('employees')->select('id','fname','mname','lname')->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])->get();
+app/Http/Controllers/admin/AppointmentController.php-480-
+app/Http/Controllers/admin/AppointmentController.php-481-
+app/Http/Controllers/admin/AppointmentController.php-482-
+app/Http/Controllers/admin/AppointmentController.php-483-        $list = '<option value="">Select</option>';
+app/Http/Controllers/admin/AppointmentController.php-484-
+--
+app/Http/Controllers/admin/AppointmentController.php-2889-
+app/Http/Controllers/admin/AppointmentController.php-2890-
+app/Http/Controllers/admin/AppointmentController.php:2891:        $employee1 = DB::Table('empschedules')->selectRaw('TIMEDIFF(emp_out,emp_in) as total,TIMEDIFF(launch_out,launch_in) as breaktime,TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,emp_out,launch_in,launch_out,emp_in,ip_address,note,emp_in_date,id,employee_id,launch_out_second,launch_in_second')->whereBetween('emp_in_date', [$start, $end])->get();
+app/Http/Controllers/admin/AppointmentController.php-2892-
+app/Http/Controllers/admin/AppointmentController.php-2893-
+app/Http/Controllers/admin/AppointmentController.php-2894-
+app/Http/Controllers/admin/AppointmentController.php-2895-        $sum = 0; 
+app/Http/Controllers/admin/AppointmentController.php-2896-
+--
+app/Http/Controllers/admin/AdminCustomerController.php-9421-        ->where('state', $request->filename4)
+app/Http/Controllers/admin/AdminCustomerController.php-9422-
+app/Http/Controllers/admin/AdminCustomerController.php:9423:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(filename, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/admin/AdminCustomerController.php-9424-
+app/Http/Controllers/admin/AdminCustomerController.php-9425-        ->pluck('filename'); // Get all 'filename' values in the query results
+app/Http/Controllers/admin/AdminCustomerController.php-9426-
+app/Http/Controllers/admin/AdminCustomerController.php-9427-
+app/Http/Controllers/admin/AdminCustomerController.php-9428-
+--
+app/Http/Controllers/admin/AdminAgentController.php-1184-    $query = DB::table('agents')
+app/Http/Controllers/admin/AdminAgentController.php-1185-        ->where('usertype', $request->filename2)
+app/Http/Controllers/admin/AdminAgentController.php:1186:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(agent_id, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/admin/AdminAgentController.php-1187-        ->pluck('agent_id'); // Get all 'agent_id' values
+app/Http/Controllers/admin/AdminAgentController.php-1188-
+app/Http/Controllers/admin/AdminAgentController.php-1189-    // Fetch the first record from the sorted data
+app/Http/Controllers/admin/AdminAgentController.php-1190-    $firstFilename = $query->first(); // First 'agent_id' from the sorted results
+app/Http/Controllers/admin/AdminAgentController.php-1191-
+--
+app/Http/Controllers/admin/AdminAgentController.php-1218-    $query = DB::table('agents')
+app/Http/Controllers/admin/AdminAgentController.php-1219-        ->where('usertype', $fl2)
+app/Http/Controllers/admin/AdminAgentController.php:1220:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(agent_id, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/admin/AdminAgentController.php-1221-        ->pluck('agent_id'); // Get all 'agent_id' values
+app/Http/Controllers/admin/AdminAgentController.php-1222-
+app/Http/Controllers/admin/AdminAgentController.php-1223-    // Fetch the first record from the sorted data
+app/Http/Controllers/admin/AdminAgentController.php-1224-    $firstFilename = $query->first(); // First 'agent_id' from the sorted results
+app/Http/Controllers/admin/AdminAgentController.php-1225-
+--
+app/Http/Controllers/admin/AdminInsuranceController.php-65-        $insurance = insurance_admin::orderBy('id', 'desc')->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-66-
+app/Http/Controllers/admin/AdminInsuranceController.php:67:        $insurancelife = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)', ['Life-Health'])->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-68-
+app/Http/Controllers/admin/AdminInsuranceController.php:69:        $insuranceProperty = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)', ['Property-Casualty'])->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-70-
+app/Http/Controllers/admin/AdminInsuranceController.php:71:        $insuranceAnnuity = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)', ['Annuity'])->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-72-
+app/Http/Controllers/admin/AdminInsuranceController.php:73:        $insuranceBond = insurance_admin::whereRaw('FIND_IN_SET(?, type_of_insurance_company)', ['Bond'])->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-74-
+app/Http/Controllers/admin/AdminInsuranceController.php:75:        $insuranceWholesaler = insurance_admin::whereRaw('FIND_IN_SET(?, type)', ['Insurance Company Wholesaler'])->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-76-
+app/Http/Controllers/admin/AdminInsuranceController.php:77:        $insuranceBroker = insurance_admin::whereRaw('FIND_IN_SET(?, type)', ['Insurance Company Broker'])->get();
+app/Http/Controllers/admin/AdminInsuranceController.php-78-
+app/Http/Controllers/admin/AdminInsuranceController.php-79-
+app/Http/Controllers/admin/AdminInsuranceController.php-80-
+app/Http/Controllers/admin/AdminInsuranceController.php-81-        return view('/Mohan-BA-Admin/insurance/insurance',compact('insurance','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond','insuranceWholesaler','insuranceBroker'));
+app/Http/Controllers/admin/AdminInsuranceController.php-82-
+--
+app/Http/Controllers/admin/AdminInsuranceController.php-1832-        ->select(
+app/Http/Controllers/admin/AdminInsuranceController.php-1833-            'insurancecompany.*',
+app/Http/Controllers/admin/AdminInsuranceController.php:1834:            DB::raw('GROUP_CONCAT(insurance_product.product_id) as product_ids')
+app/Http/Controllers/admin/AdminInsuranceController.php-1835-        )
+app/Http/Controllers/admin/AdminInsuranceController.php-1836-        ->leftJoin(
+app/Http/Controllers/admin/AdminInsuranceController.php-1837-            'insurance_product',
+app/Http/Controllers/admin/AdminInsuranceController.php-1838-            'insurancecompany.id',
+app/Http/Controllers/admin/AdminInsuranceController.php-1839-            '=',
+--
+app/Http/Controllers/admin/AdminInsuranceController.php-6029-    // Order by the numeric part of the insurance ID and fetch the first record
+app/Http/Controllers/admin/AdminInsuranceController.php-6030-
+app/Http/Controllers/admin/AdminInsuranceController.php:6031:    $insuranceIds = $query->orderBy(DB::raw('CAST(SUBSTRING_INDEX(insuranceid, "-", -1) AS UNSIGNED)'), 'desc')->pluck('insuranceid');
+app/Http/Controllers/admin/AdminInsuranceController.php-6032-
+app/Http/Controllers/admin/AdminInsuranceController.php-6033-    // Get the first record or set the fallback value
+app/Http/Controllers/admin/AdminInsuranceController.php-6034-
+app/Http/Controllers/admin/AdminInsuranceController.php-6035-    $firstFilename = $insuranceIds->first() ?? 'DMI-ICB-Bo-C-000';
+app/Http/Controllers/admin/AdminInsuranceController.php-6036-
+--
+app/Http/Controllers/admin/AdminApiController.php-488-
+app/Http/Controllers/admin/AdminApiController.php-489-        $pandc='Property-Casualty';
+app/Http/Controllers/admin/AdminApiController.php:490:        $totalcountpandc=DB::table('insurancecompany')->whereRaw("FIND_IN_SET(?, type_of_insurance_company) > 0", [$pandc])->get()->count();
+app/Http/Controllers/admin/AdminApiController.php-491-
+app/Http/Controllers/admin/AdminApiController.php-492-        $likeandhe='Life-Health';
+app/Http/Controllers/admin/AdminApiController.php:493:        $totalcountlandh=DB::table('insurancecompany')->whereRaw("FIND_IN_SET(?, type_of_insurance_company) > 0", [$likeandhe])->get()->count();  
+app/Http/Controllers/admin/AdminApiController.php-494-
+app/Http/Controllers/admin/AdminApiController.php-495-        $bond='Bond';
+app/Http/Controllers/admin/AdminApiController.php:496:        $totalcountbond=DB::table('insurancecompany')->whereRaw("FIND_IN_SET(?, type_of_insurance_company) > 0", [$bond])->get()->count();  
+app/Http/Controllers/admin/AdminApiController.php-497-
+app/Http/Controllers/admin/AdminApiController.php-498-        $Annuity='Annuity';
+app/Http/Controllers/admin/AdminApiController.php:499:        $totalcountannuity=DB::table('insurancecompany')->whereRaw("FIND_IN_SET(?, type_of_insurance_company) > 0", [$Annuity])->get()->count(); 
+app/Http/Controllers/admin/AdminApiController.php-500-        
+app/Http/Controllers/admin/AdminApiController.php-501-
+app/Http/Controllers/admin/AdminApiController.php-502-        /* $insurancecompany2 = DB::table('insurancecompany')->where('type', '=', 'Insurance Company Broker')->count(); */
+app/Http/Controllers/admin/AdminApiController.php-503-        /*  $insurancecompany = DB::table('insurancecompany')->where('type', '=', 'Insurance Company Wholesaler')->count();*/
+app/Http/Controllers/admin/AdminApiController.php-504-        $Insurance='Insurance Company Wholesaler'; 
+app/Http/Controllers/admin/AdminApiController.php:505:        $insurancecompany=DB::table('insurancecompany')->whereRaw("FIND_IN_SET(?, type) > 0", [$Insurance])->get()->count();
+app/Http/Controllers/admin/AdminApiController.php-506-
+app/Http/Controllers/admin/AdminApiController.php-507-        $Insurance2='Insurance Company Broker';
+app/Http/Controllers/admin/AdminApiController.php:508:        $insurancecompany2=DB::table('insurancecompany')->whereRaw("FIND_IN_SET(?, type) > 0", [$Insurance2])->get()->count();
+app/Http/Controllers/admin/AdminApiController.php-509-        $leave = DB::table('leaves')->select('leaves.*','employees.fname','employees.lname')->join('employees', 'employees.id', '=', 'leaves.emp_id')->count();
+app/Http/Controllers/admin/AdminApiController.php-510-
+app/Http/Controllers/admin/AdminApiController.php-511-
+app/Http/Controllers/admin/AdminApiController.php-512-           $header = [
+app/Http/Controllers/admin/AdminApiController.php-513-
+--
+app/Http/Controllers/admin/AdminApiController.php-4146-          ->orWhere('employees.mname', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4147-          ->orWhere('employees.lname', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php:4148:          ->orWhere(DB::raw("CONCAT(employees.fname,' ',employees.mname,' ',employees.lname)"), 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4149-
+app/Http/Controllers/admin/AdminApiController.php-4150-          // Insurance Company
+app/Http/Controllers/admin/AdminApiController.php-4151-          ->orWhere('insurancecompany.company_name', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4152-          ->orWhere('insurancecompany.insuranceid', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4153-
+--
+app/Http/Controllers/admin/AdminApiController.php-4156-          ->orWhere('agents.fname', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4157-          ->orWhere('agents.lname', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php:4158:          ->orWhere(DB::raw("CONCAT(agents.fname,' ',agents.lname)"), 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4159-
+app/Http/Controllers/admin/AdminApiController.php-4160-          // Member
+app/Http/Controllers/admin/AdminApiController.php-4161-          ->orWhere('members.filename', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4162-          ->orWhere('members.fname', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-4163-          ->orWhere('members.lname', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php:4164:          ->orWhere(DB::raw("CONCAT(members.fname,' ',members.lname)"), 'LIKE', "%{$search}%");
+app/Http/Controllers/admin/AdminApiController.php-4165-    });
+app/Http/Controllers/admin/AdminApiController.php-4166-}
+app/Http/Controllers/admin/AdminApiController.php-4167-
+app/Http/Controllers/admin/AdminApiController.php-4168-        // ================= PAGINATE =================
+app/Http/Controllers/admin/AdminApiController.php-4169-
+--
+app/Http/Controllers/admin/AdminApiController.php-5431-                    ->orWhere('telephone1', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-5432-                    ->orWhere('email', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php:5433:                    ->orWhereRaw("CONCAT(fname,' ',mname,' ',lname) LIKE ?", ["%{$search}%"])
+app/Http/Controllers/admin/AdminApiController.php:5434:                    ->orWhereRaw("CONCAT(fname,' ',lname) LIKE ?", ["%{$search}%"]);
+app/Http/Controllers/admin/AdminApiController.php-5435-
+app/Http/Controllers/admin/AdminApiController.php-5436-                    if (strtolower($search) == 'active') {
+app/Http/Controllers/admin/AdminApiController.php-5437-                        $q->orWhere('status', 1);
+app/Http/Controllers/admin/AdminApiController.php-5438-                    }
+app/Http/Controllers/admin/AdminApiController.php-5439-
+--
+app/Http/Controllers/admin/AdminApiController.php-5912-                  ->orWhere('basic_email', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-5913-                  ->orWhere('basic_telephone1', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php:5914:                  ->orWhereRaw("
+app/Http/Controllers/admin/AdminApiController.php-5915-                CASE
+app/Http/Controllers/admin/AdminApiController.php-5916-                    WHEN status = 1 THEN 'Active'
+app/Http/Controllers/admin/AdminApiController.php-5917-                    WHEN status = 0 THEN 'Inactive'
+app/Http/Controllers/admin/AdminApiController.php-5918-                    WHEN status = 2 THEN 'Hold'
+app/Http/Controllers/admin/AdminApiController.php-5919-                    END LIKE ?
+--
+app/Http/Controllers/admin/AdminApiController.php-6281-                ->select(
+app/Http/Controllers/admin/AdminApiController.php-6282-                    'id',
+app/Http/Controllers/admin/AdminApiController.php:6283:                    DB::raw('name as title')
+app/Http/Controllers/admin/AdminApiController.php-6284-                )
+app/Http/Controllers/admin/AdminApiController.php-6285-                ->orderBy('name', 'asc')
+app/Http/Controllers/admin/AdminApiController.php-6286-                ->get();
+app/Http/Controllers/admin/AdminApiController.php-6287-
+app/Http/Controllers/admin/AdminApiController.php-6288-            $healthCategory = DB::table('helthcategory')
+--
+app/Http/Controllers/admin/AdminApiController.php-6290-                ->select(
+app/Http/Controllers/admin/AdminApiController.php-6291-                    'id',
+app/Http/Controllers/admin/AdminApiController.php:6292:                    DB::raw('name as title')
+app/Http/Controllers/admin/AdminApiController.php-6293-                )
+app/Http/Controllers/admin/AdminApiController.php-6294-                ->get();
+app/Http/Controllers/admin/AdminApiController.php-6295-
+app/Http/Controllers/admin/AdminApiController.php-6296-            $data = $industries->merge($healthCategory);
+app/Http/Controllers/admin/AdminApiController.php-6297-
+--
+app/Http/Controllers/admin/AdminApiController.php-6302-                ->select(
+app/Http/Controllers/admin/AdminApiController.php-6303-                    'id',
+app/Http/Controllers/admin/AdminApiController.php:6304:                    DB::raw('productname as title')
+app/Http/Controllers/admin/AdminApiController.php-6305-                )
+app/Http/Controllers/admin/AdminApiController.php-6306-                ->orderBy('productname', 'asc')
+app/Http/Controllers/admin/AdminApiController.php-6307-                ->get();
+app/Http/Controllers/admin/AdminApiController.php-6308-
+app/Http/Controllers/admin/AdminApiController.php-6309-            $healthCategory = DB::table('helthcategory')
+--
+app/Http/Controllers/admin/AdminApiController.php-6311-                ->select(
+app/Http/Controllers/admin/AdminApiController.php-6312-                    'id',
+app/Http/Controllers/admin/AdminApiController.php:6313:                    DB::raw('name as title')
+app/Http/Controllers/admin/AdminApiController.php-6314-                )
+app/Http/Controllers/admin/AdminApiController.php-6315-                ->get();
+app/Http/Controllers/admin/AdminApiController.php-6316-
+app/Http/Controllers/admin/AdminApiController.php-6317-            $data = $products->merge($healthCategory);
+app/Http/Controllers/admin/AdminApiController.php-6318-        }
+--
+app/Http/Controllers/admin/AdminApiController.php-6434-            ->where('country', $request->country)
+app/Http/Controllers/admin/AdminApiController.php-6435-            ->where('state', $request->state)
+app/Http/Controllers/admin/AdminApiController.php:6436:            ->orderBy(DB::raw("CAST(SUBSTRING_INDEX(filename,'-',-1) AS UNSIGNED)"), 'DESC')
+app/Http/Controllers/admin/AdminApiController.php-6437-            ->first();
+app/Http/Controllers/admin/AdminApiController.php-6438-
+app/Http/Controllers/admin/AdminApiController.php-6439-        if ($record) {
+app/Http/Controllers/admin/AdminApiController.php-6440-
+app/Http/Controllers/admin/AdminApiController.php-6441-            $parts = explode('-', $record->filename);
+--
+app/Http/Controllers/admin/AdminApiController.php-6505-
+app/Http/Controllers/admin/AdminApiController.php-6506-                $q->where('filename', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php:6507:                  ->orWhereRaw("CONCAT(IFNULL(fname,''),' ',IFNULL(mname,''),' ',IFNULL(lname,'')) LIKE ?", ["%{$search}%"])
+app/Http/Controllers/admin/AdminApiController.php-6508-                  ->orWhere('company_name', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-6509-                  ->orWhere('business_name', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-6510-                  ->orWhere('email', 'LIKE', "%{$search}%")
+app/Http/Controllers/admin/AdminApiController.php-6511-                  ->orWhere('telephone1', 'LIKE', "%{$search}%");
+app/Http/Controllers/admin/AdminApiController.php-6512-
+--
+app/Http/Controllers/admin/AdminApiController.php-8836-                  ->orWhere('messages.priority','LIKE',"%$search%")
+app/Http/Controllers/admin/AdminApiController.php-8837-                  ->orWhere('messages.status','LIKE',"%$search%")
+app/Http/Controllers/admin/AdminApiController.php:8838:                  ->orWhereRaw("CONCAT(employees.fname,' ',employees.lname) LIKE ?",["%$search%"]);
+app/Http/Controllers/admin/AdminApiController.php-8839-
+app/Http/Controllers/admin/AdminApiController.php-8840-            });
+app/Http/Controllers/admin/AdminApiController.php-8841-
+app/Http/Controllers/admin/AdminApiController.php-8842-        }
+app/Http/Controllers/admin/AdminApiController.php-8843-
+--
+app/Http/Controllers/admin/AdminApiController.php-9085-        $employees = DB::table('employees')
+app/Http/Controllers/admin/AdminApiController.php-9086-            ->select('id', 'fname', 'mname', 'lname')
+app/Http/Controllers/admin/AdminApiController.php:9087:            ->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])
+app/Http/Controllers/admin/AdminApiController.php-9088-            ->orderBy('fname', 'ASC')
+app/Http/Controllers/admin/AdminApiController.php-9089-            ->get();
+app/Http/Controllers/admin/AdminApiController.php-9090-
+app/Http/Controllers/admin/AdminApiController.php-9091-        $data = [];
+app/Http/Controllers/admin/AdminApiController.php-9092-
+--
+app/Http/Controllers/admin/AccountcodeController.php-17-    {  
+app/Http/Controllers/admin/AccountcodeController.php-18-       
+app/Http/Controllers/admin/AccountcodeController.php:19:       $supervisors = DB::connection('mysql3')->table('tbl_account_code')->orderByRaw('CAST(SUBSTRING_INDEX(account_code_number, "-", -1) AS UNSIGNED)')->get();
+app/Http/Controllers/admin/AccountcodeController.php-20-       return view('/Mohan-BA-Admin/accountcode/accountcode',compact('supervisors'));
+app/Http/Controllers/admin/AccountcodeController.php-21-    }
+app/Http/Controllers/admin/AccountcodeController.php-22-    public function create()
+app/Http/Controllers/admin/AccountcodeController.php-23-    {
+app/Http/Controllers/admin/AccountcodeController.php-24-        $accountcode = Accountcode::orderBy('accountcode', 'asc')->get(); 
+--
+app/Http/Controllers/admin/AdminWorkstatusController.php-39-         $id=Auth::user()->id;
+app/Http/Controllers/admin/AdminWorkstatusController.php-40-        $renew_records = CorporationRenewRecord::select('*',
+app/Http/Controllers/admin/AdminWorkstatusController.php:41:                    DB::raw('(CASE WHEN status = "active-owes-curr-yr-ar" THEN "Active Owes Curr. Yr. AR" '
+app/Http/Controllers/admin/AdminWorkstatusController.php-42-                    . 'WHEN status = "active-compliance" THEN "Active Compliance" '
+app/Http/Controllers/admin/AdminWorkstatusController.php-43-                    . 'WHEN status = "active-noncompliance" THEN "Active Noncompliance" '
+app/Http/Controllers/admin/AdminWorkstatusController.php-44-                    . 'WHEN status = "admin-dissolved" THEN "Admin. Dissolved" '
+app/Http/Controllers/admin/AdminWorkstatusController.php-45-                    . 'WHEN status = "dis-cancel-termin" THEN "Dis-Cancel-Termin" '                    
+app/Http/Controllers/admin/AdminWorkstatusController.php-46-                    . 'END) AS status_text')
+--
+app/Http/Controllers/admin/InsurancehistoryController.php-116-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/admin/InsurancehistoryController.php-117-                        ->where('commercial_industry.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:118:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/InsurancehistoryController.php:119:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-120-                        ->select('commercial_industry.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-121-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-122-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/admin/InsurancehistoryController.php-123-                        ->where('commercial_bond.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:124:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/InsurancehistoryController.php:125:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-126-                        ->select('commercial_bond.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-127-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-128-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/admin/InsurancehistoryController.php-129-                        ->where('commercial_health.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:130:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/InsurancehistoryController.php:131:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-132-                        ->select('commercial_health.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-133-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-134-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/admin/InsurancehistoryController.php-135-                        ->where('commercial_life.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:136:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/InsurancehistoryController.php:137:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-138-                        ->select('commercial_life.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-139-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-140-            } else if($request->Period == 'Yearly'){
+app/Http/Controllers/admin/InsurancehistoryController.php-141-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/admin/InsurancehistoryController.php-142-                        ->where('commercial_industry.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:143:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-144-                        ->select('commercial_industry.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-145-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-146-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/admin/InsurancehistoryController.php-147-                        ->where('commercial_bond.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:148:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-149-                        ->select('commercial_bond.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-150-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-151-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/admin/InsurancehistoryController.php-152-                        ->where('commercial_health.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:153:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-154-                        ->select('commercial_health.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-155-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-156-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/admin/InsurancehistoryController.php-157-                        ->where('commercial_life.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:158:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->Year])
+app/Http/Controllers/admin/InsurancehistoryController.php-159-                        ->select('commercial_life.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-160-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-161-            } else if($request->Period == 'Custom'){
+app/Http/Controllers/admin/InsurancehistoryController.php-162-            
+app/Http/Controllers/admin/InsurancehistoryController.php-163-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/admin/InsurancehistoryController.php-164-                        ->where('commercial_industry.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:165:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/InsurancehistoryController.php-166-                            $request->fromDate,
+app/Http/Controllers/admin/InsurancehistoryController.php-167-                            $request->toDate
+app/Http/Controllers/admin/InsurancehistoryController.php-168-                        ])
+app/Http/Controllers/admin/InsurancehistoryController.php-169-                        ->select('commercial_industry.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-170-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-171-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/admin/InsurancehistoryController.php-172-                        ->where('commercial_bond.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:173:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/InsurancehistoryController.php-174-                            $request->fromDate,
+app/Http/Controllers/admin/InsurancehistoryController.php-175-                            $request->toDate
+app/Http/Controllers/admin/InsurancehistoryController.php-176-                        ])
+app/Http/Controllers/admin/InsurancehistoryController.php-177-                        ->select('commercial_bond.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-178-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-179-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/admin/InsurancehistoryController.php-180-                        ->where('commercial_health.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:181:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/InsurancehistoryController.php-182-                            $request->fromDate,
+app/Http/Controllers/admin/InsurancehistoryController.php-183-                            $request->toDate
+app/Http/Controllers/admin/InsurancehistoryController.php-184-                        ])
+app/Http/Controllers/admin/InsurancehistoryController.php-185-                        ->select('commercial_health.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-186-                        ->get();
+app/Http/Controllers/admin/InsurancehistoryController.php-187-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/admin/InsurancehistoryController.php-188-                        ->where('commercial_life.wholseller', $request->Company)
+app/Http/Controllers/admin/InsurancehistoryController.php:189:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/InsurancehistoryController.php-190-                            $request->fromDate,
+app/Http/Controllers/admin/InsurancehistoryController.php-191-                            $request->toDate
+app/Http/Controllers/admin/InsurancehistoryController.php-192-                        ])
+app/Http/Controllers/admin/InsurancehistoryController.php-193-                        ->select('commercial_life.*')
+app/Http/Controllers/admin/InsurancehistoryController.php-194-                        ->get();
+--
+app/Http/Controllers/admin/AgenthistoryController.php-115-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/admin/AgenthistoryController.php-116-                        ->where('commercial_industry.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:117:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/AgenthistoryController.php:118:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-119-                        ->select('commercial_industry.*')
+app/Http/Controllers/admin/AgenthistoryController.php-120-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-121-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/admin/AgenthistoryController.php-122-                        ->where('commercial_bond.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:123:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/AgenthistoryController.php:124:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-125-                        ->select('commercial_bond.*')
+app/Http/Controllers/admin/AgenthistoryController.php-126-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-127-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/admin/AgenthistoryController.php-128-                        ->where('commercial_health.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:129:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/AgenthistoryController.php:130:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-131-                        ->select('commercial_health.*')
+app/Http/Controllers/admin/AgenthistoryController.php-132-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-133-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/admin/AgenthistoryController.php-134-                        ->where('commercial_life.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:135:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/admin/AgenthistoryController.php:136:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-137-                        ->select('commercial_life.*')
+app/Http/Controllers/admin/AgenthistoryController.php-138-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-139-            } else if($request->Period == 'Yearly'){
+app/Http/Controllers/admin/AgenthistoryController.php-140-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/admin/AgenthistoryController.php-141-                        ->where('commercial_industry.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:142:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-143-                        ->select('commercial_industry.*')
+app/Http/Controllers/admin/AgenthistoryController.php-144-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-145-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/admin/AgenthistoryController.php-146-                        ->where('commercial_bond.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:147:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-148-                        ->select('commercial_bond.*')
+app/Http/Controllers/admin/AgenthistoryController.php-149-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-150-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/admin/AgenthistoryController.php-151-                        ->where('commercial_health.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:152:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-153-                        ->select('commercial_health.*')
+app/Http/Controllers/admin/AgenthistoryController.php-154-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-155-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/admin/AgenthistoryController.php-156-                        ->where('commercial_life.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:157:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?",  [(int) $request->Year])
+app/Http/Controllers/admin/AgenthistoryController.php-158-                        ->select('commercial_life.*')
+app/Http/Controllers/admin/AgenthistoryController.php-159-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-160-            } else if($request->Period == 'Custom'){
+app/Http/Controllers/admin/AgenthistoryController.php-161-            
+app/Http/Controllers/admin/AgenthistoryController.php-162-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/admin/AgenthistoryController.php-163-                        ->where('commercial_industry.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:164:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/AgenthistoryController.php-165-                            $request->fromDate,
+app/Http/Controllers/admin/AgenthistoryController.php-166-                            $request->toDate
+app/Http/Controllers/admin/AgenthistoryController.php-167-                        ])
+app/Http/Controllers/admin/AgenthistoryController.php-168-                        ->select('commercial_industry.*')
+app/Http/Controllers/admin/AgenthistoryController.php-169-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-170-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/admin/AgenthistoryController.php-171-                        ->where('commercial_bond.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:172:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/AgenthistoryController.php-173-                            $request->fromDate,
+app/Http/Controllers/admin/AgenthistoryController.php-174-                            $request->toDate
+app/Http/Controllers/admin/AgenthistoryController.php-175-                        ])
+app/Http/Controllers/admin/AgenthistoryController.php-176-                        ->select('commercial_bond.*')
+app/Http/Controllers/admin/AgenthistoryController.php-177-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-178-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/admin/AgenthistoryController.php-179-                        ->where('commercial_health.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:180:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/AgenthistoryController.php-181-                            $request->fromDate,
+app/Http/Controllers/admin/AgenthistoryController.php-182-                            $request->toDate
+app/Http/Controllers/admin/AgenthistoryController.php-183-                        ])
+app/Http/Controllers/admin/AgenthistoryController.php-184-                        ->select('commercial_health.*')
+app/Http/Controllers/admin/AgenthistoryController.php-185-                        ->get();
+app/Http/Controllers/admin/AgenthistoryController.php-186-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/admin/AgenthistoryController.php-187-                        ->where('commercial_life.wholseller', $request->Companyname)
+app/Http/Controllers/admin/AgenthistoryController.php:188:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/admin/AgenthistoryController.php-189-                            $request->fromDate,
+app/Http/Controllers/admin/AgenthistoryController.php-190-                            $request->toDate
+app/Http/Controllers/admin/AgenthistoryController.php-191-                        ])
+app/Http/Controllers/admin/AgenthistoryController.php-192-                        ->select('commercial_life.*')
+app/Http/Controllers/admin/AgenthistoryController.php-193-                        ->get();
+--
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-42-    {
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-43-        $insurance = insurance_admin::All();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php:44:        $insurancelife = insurance_admin::whereRaw("find_in_set('Life-Health',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php:45:        $insuranceProperty = insurance_admin::whereRaw("find_in_set('Property-Casualty',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php:46:        $insuranceAnnuity = insurance_admin::whereRaw("find_in_set('Annuity',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php:47:        $insuranceBond = insurance_admin::whereRaw("find_in_set('Bond',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-48-
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-49-        return view('broker-agent/insurance/insurance',compact('insurance','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond'));
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-50-    }
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-51-
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-52-    /**
+--
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-792-    $InsuranceCompanies = DB::table('insurancecompany')->where('type','=','Insurance Company')->orderBy('company_name','ASC')->get();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-793-    $InsuranceCompaniesWithProducts = DB::table('insurancecompany')
+app/Http/Controllers/brokeragent/AgentInsuranceController.php:794:            ->select('insurancecompany.*',DB::raw('GROUP_CONCAT(insurance_product.product_id) as product_ids'))
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-795-            ->leftJoin('insurance_product','insurancecompany.id','=','insurance_product.insurance_id')
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-796-            ->where('insurancecompany.type','=','Insurance Company')
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-797-            ->orderBy('company_name','ASC')->groupBy('insurancecompany.id', 'insurancecompany.company_name')->get();
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-798-            // echo "<pre>";print_r($InsuranceCompaniesWithProducts);exit;
+app/Http/Controllers/brokeragent/AgentInsuranceController.php-799-    $usedInsuranceCompaniesForCommission = array();
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-1962-                'lname'
+app/Http/Controllers/brokeragent/AgentApiController.php-1963-            )
+app/Http/Controllers/brokeragent/AgentApiController.php:1964:            ->whereRaw(
+app/Http/Controllers/brokeragent/AgentApiController.php-1965-                'FIND_IN_SET(?, work_responsibility)',
+app/Http/Controllers/brokeragent/AgentApiController.php-1966-                [$work_type]
+app/Http/Controllers/brokeragent/AgentApiController.php-1967-            )
+app/Http/Controllers/brokeragent/AgentApiController.php-1968-            ->get();
+app/Http/Controllers/brokeragent/AgentApiController.php-1969-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-8172-            ->select('id', 'fname', 'mname', 'lname')
+app/Http/Controllers/brokeragent/AgentApiController.php-8173-
+app/Http/Controllers/brokeragent/AgentApiController.php:8174:            ->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])
+app/Http/Controllers/brokeragent/AgentApiController.php-8175-
+app/Http/Controllers/brokeragent/AgentApiController.php-8176-            ->orderBy('fname', 'ASC')
+app/Http/Controllers/brokeragent/AgentApiController.php-8177-
+app/Http/Controllers/brokeragent/AgentApiController.php-8178-            ->get();
+app/Http/Controllers/brokeragent/AgentApiController.php-8179-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-12898-                  ->orWhere('time', 'like', "%{$search}%")
+app/Http/Controllers/brokeragent/AgentApiController.php-12899-
+app/Http/Controllers/brokeragent/AgentApiController.php:12900:                  ->orWhereRaw("DATE_FORMAT(creattiondate, '%m/%d/%Y') LIKE ?", ["%{$search}%"]);
+app/Http/Controllers/brokeragent/AgentApiController.php-12901-
+app/Http/Controllers/brokeragent/AgentApiController.php-12902-            });
+app/Http/Controllers/brokeragent/AgentApiController.php-12903-
+app/Http/Controllers/brokeragent/AgentApiController.php-12904-        }
+app/Http/Controllers/brokeragent/AgentApiController.php-12905-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-13054-                    ->orWhere('notesrelatedcat', 'like', "%{$search}%")
+app/Http/Controllers/brokeragent/AgentApiController.php-13055-
+app/Http/Controllers/brokeragent/AgentApiController.php:13056:                    ->orWhereRaw("DATE_FORMAT(creattiondate, '%m/%d/%Y') LIKE ?", ["%{$search}%"]);
+app/Http/Controllers/brokeragent/AgentApiController.php-13057-
+app/Http/Controllers/brokeragent/AgentApiController.php-13058-            });
+app/Http/Controllers/brokeragent/AgentApiController.php-13059-
+app/Http/Controllers/brokeragent/AgentApiController.php-13060-        }
+app/Http/Controllers/brokeragent/AgentApiController.php-13061-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-13244-                // Full Employee Name Search
+app/Http/Controllers/brokeragent/AgentApiController.php-13245-
+app/Http/Controllers/brokeragent/AgentApiController.php:13246:                ->orWhereRaw(
+app/Http/Controllers/brokeragent/AgentApiController.php-13247-
+app/Http/Controllers/brokeragent/AgentApiController.php-13248-                    "CONCAT(
+app/Http/Controllers/brokeragent/AgentApiController.php-13249-
+app/Http/Controllers/brokeragent/AgentApiController.php-13250-                        COALESCE(employees.firstName_1,''),
+app/Http/Controllers/brokeragent/AgentApiController.php-13251-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-13268-                // Full Client Name Search
+app/Http/Controllers/brokeragent/AgentApiController.php-13269-
+app/Http/Controllers/brokeragent/AgentApiController.php:13270:                ->orWhereRaw(
+app/Http/Controllers/brokeragent/AgentApiController.php-13271-
+app/Http/Controllers/brokeragent/AgentApiController.php-13272-                    "CONCAT(
+app/Http/Controllers/brokeragent/AgentApiController.php-13273-
+app/Http/Controllers/brokeragent/AgentApiController.php-13274-                        COALESCE(appointment.first_name,''),
+app/Http/Controllers/brokeragent/AgentApiController.php-13275-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-13288-                // Date Search
+app/Http/Controllers/brokeragent/AgentApiController.php-13289-
+app/Http/Controllers/brokeragent/AgentApiController.php:13290:                ->orWhereRaw(
+app/Http/Controllers/brokeragent/AgentApiController.php-13291-
+app/Http/Controllers/brokeragent/AgentApiController.php-13292-                    "DATE_FORMAT(appointment.startdate, '%m/%d/%Y') LIKE ?",
+app/Http/Controllers/brokeragent/AgentApiController.php-13293-
+app/Http/Controllers/brokeragent/AgentApiController.php-13294-                    ["%{$search}%"]
+app/Http/Controllers/brokeragent/AgentApiController.php-13295-
+app/Http/Controllers/brokeragent/AgentApiController.php-13296-                )
+app/Http/Controllers/brokeragent/AgentApiController.php-13297-
+app/Http/Controllers/brokeragent/AgentApiController.php:13298:                ->orWhereRaw(
+app/Http/Controllers/brokeragent/AgentApiController.php-13299-
+app/Http/Controllers/brokeragent/AgentApiController.php-13300-                    "DATE_FORMAT(appointment.enddate, '%m/%d/%Y') LIKE ?",
+app/Http/Controllers/brokeragent/AgentApiController.php-13301-
+app/Http/Controllers/brokeragent/AgentApiController.php-13302-                    ["%{$search}%"]
+app/Http/Controllers/brokeragent/AgentApiController.php-13303-
+--
+app/Http/Controllers/brokeragent/AgentApiController.php-13908-                    // Full Name Search
+app/Http/Controllers/brokeragent/AgentApiController.php-13909-
+app/Http/Controllers/brokeragent/AgentApiController.php:13910:                    ->orWhereRaw(
+app/Http/Controllers/brokeragent/AgentApiController.php-13911-
+app/Http/Controllers/brokeragent/AgentApiController.php-13912-                        "CONCAT(
+app/Http/Controllers/brokeragent/AgentApiController.php-13913-
+app/Http/Controllers/brokeragent/AgentApiController.php-13914-                            COALESCE(nametype,''),
+app/Http/Controllers/brokeragent/AgentApiController.php-13915-
+--
+app/Http/Controllers/brokeragent/AppointmentController.php-92-        $end = date('Y-m-d',strtotime($request->enddate));
+app/Http/Controllers/brokeragent/AppointmentController.php-93-
+app/Http/Controllers/brokeragent/AppointmentController.php:94:        $employee1 = DB::Table('empschedules')->selectRaw('TIMEDIFF(emp_out,emp_in) as total,TIMEDIFF(launch_out,launch_in) as breaktime,TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,emp_out,launch_in,launch_out,emp_in,ip_address,note,emp_in_date,id,employee_id,launch_out_second,launch_in_second')->whereBetween('emp_in_date', [$start, $end])->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-95-
+app/Http/Controllers/brokeragent/AppointmentController.php-96-        $sum = 0; 
+app/Http/Controllers/brokeragent/AppointmentController.php-97-        //->where('status','1')
+app/Http/Controllers/brokeragent/AppointmentController.php-98-        $insurance_company = DB::table('insurancecompany')->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-99-        //->where('status','1')
+--
+app/Http/Controllers/brokeragent/AppointmentController.php-248-        $work_type = $request->work_type;
+app/Http/Controllers/brokeragent/AppointmentController.php-249-
+app/Http/Controllers/brokeragent/AppointmentController.php:250:        $work_type_emp =DB::table('employees')->select('id','fname','mname','lname')->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-251-        
+app/Http/Controllers/brokeragent/AppointmentController.php-252-
+app/Http/Controllers/brokeragent/AppointmentController.php-253-        $list = '<option value="">Select</option>';
+app/Http/Controllers/brokeragent/AppointmentController.php-254-
+app/Http/Controllers/brokeragent/AppointmentController.php-255-        foreach ($work_type_emp as $emp) {
+--
+app/Http/Controllers/brokeragent/AppointmentController.php-1411-        $end = date('Y-m-d',strtotime($request->enddate));
+app/Http/Controllers/brokeragent/AppointmentController.php-1412-
+app/Http/Controllers/brokeragent/AppointmentController.php:1413:        $employee1 = DB::Table('empschedules')->selectRaw('TIMEDIFF(emp_out,emp_in) as total,TIMEDIFF(launch_out,launch_in) as breaktime,TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,emp_out,launch_in,launch_out,emp_in,ip_address,note,emp_in_date,id,employee_id,launch_out_second,launch_in_second')->whereBetween('emp_in_date', [$start, $end])->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-1414-
+app/Http/Controllers/brokeragent/AppointmentController.php-1415-        $sum = 0; 
+app/Http/Controllers/brokeragent/AppointmentController.php-1416-        //->where('status','1')
+app/Http/Controllers/brokeragent/AppointmentController.php-1417-        $insurance_company = DB::table('insurancecompany')->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-1418-        //->where('status','1')
+--
+app/Http/Controllers/brokeragent/AppointmentController.php-2955-        $work_type = $request->work_type;
+app/Http/Controllers/brokeragent/AppointmentController.php-2956-
+app/Http/Controllers/brokeragent/AppointmentController.php:2957:        $work_type_emp =DB::table('employees')->select('id','fname','mname','lname')->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-2958-
+app/Http/Controllers/brokeragent/AppointmentController.php-2959-        $list = '<option value="">Select</option>';
+app/Http/Controllers/brokeragent/AppointmentController.php-2960-
+app/Http/Controllers/brokeragent/AppointmentController.php-2961-        foreach ($work_type_emp as $emp) {
+app/Http/Controllers/brokeragent/AppointmentController.php-2962-
+--
+app/Http/Controllers/brokeragent/AppointmentController.php-2975-        $work_type = $request->work_type;
+app/Http/Controllers/brokeragent/AppointmentController.php-2976-
+app/Http/Controllers/brokeragent/AppointmentController.php:2977:        $work_type_emp =DB::table('employees')->select('id','fname','mname','lname')->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])->get();
+app/Http/Controllers/brokeragent/AppointmentController.php-2978-
+app/Http/Controllers/brokeragent/AppointmentController.php-2979-        $list = '<option value="">Select</option>';
+app/Http/Controllers/brokeragent/AppointmentController.php-2980-
+app/Http/Controllers/brokeragent/AppointmentController.php-2981-        foreach ($work_type_emp as $emp) {
+app/Http/Controllers/brokeragent/AppointmentController.php-2982-
+--
+app/Http/Controllers/brokeragent/AgentDashboardController.php-54-
+app/Http/Controllers/brokeragent/AgentDashboardController.php-55-        $admin_license = DB::table('admin_license')
+app/Http/Controllers/brokeragent/AgentDashboardController.php:56:            ->whereRaw(
+app/Http/Controllers/brokeragent/AgentDashboardController.php-57-                "YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?",
+app/Http/Controllers/brokeragent/AgentDashboardController.php-58-                [$currentYear]
+app/Http/Controllers/brokeragent/AgentDashboardController.php-59-            )
+app/Http/Controllers/brokeragent/AgentDashboardController.php:60:            ->whereRaw(
+app/Http/Controllers/brokeragent/AgentDashboardController.php-61-                "YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?",
+app/Http/Controllers/brokeragent/AgentDashboardController.php-62-                [$nextYear]
+app/Http/Controllers/brokeragent/AgentDashboardController.php-63-            )
+app/Http/Controllers/brokeragent/AgentDashboardController.php-64-            ->where('type', 'Business License')
+app/Http/Controllers/brokeragent/AgentDashboardController.php-65-            ->get();
+app/Http/Controllers/brokeragent/AgentDashboardController.php-66-
+app/Http/Controllers/brokeragent/AgentDashboardController.php-67-        $admin_licenseProfessional = DB::table('admin_license')
+app/Http/Controllers/brokeragent/AgentDashboardController.php:68:            ->whereRaw(
+app/Http/Controllers/brokeragent/AgentDashboardController.php-69-                "YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?",
+app/Http/Controllers/brokeragent/AgentDashboardController.php-70-                [$currentYear]
+app/Http/Controllers/brokeragent/AgentDashboardController.php-71-            )
+app/Http/Controllers/brokeragent/AgentDashboardController.php:72:            ->whereRaw(
+app/Http/Controllers/brokeragent/AgentDashboardController.php-73-                "YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?",
+app/Http/Controllers/brokeragent/AgentDashboardController.php-74-                [$nextYear]
+app/Http/Controllers/brokeragent/AgentDashboardController.php-75-            )
+app/Http/Controllers/brokeragent/AgentDashboardController.php-76-            ->where('type', 'Professional License')
+app/Http/Controllers/brokeragent/AgentDashboardController.php-77-            ->get();
+--
+app/Http/Controllers/brokeragent/AgentProfileController.php-2152-    ->where('usertype', $request->filename2)
+app/Http/Controllers/brokeragent/AgentProfileController.php-2153-    ->orderBy(
+app/Http/Controllers/brokeragent/AgentProfileController.php:2154:        DB::raw('CAST(SUBSTRING_INDEX(agent_id, "-", -1) AS UNSIGNED)'),
+app/Http/Controllers/brokeragent/AgentProfileController.php-2155-        'desc'
+app/Http/Controllers/brokeragent/AgentProfileController.php-2156-    )
+app/Http/Controllers/brokeragent/AgentProfileController.php-2157-    ->pluck('agent_id'); // Get all 'agent_id' values
+app/Http/Controllers/brokeragent/AgentProfileController.php-2158-
+app/Http/Controllers/brokeragent/AgentProfileController.php-2159-
+--
+app/Http/Controllers/brokeragent/AgentProfileController.php-2221-        ->where('usertype', $fl2)
+app/Http/Controllers/brokeragent/AgentProfileController.php-2222-
+app/Http/Controllers/brokeragent/AgentProfileController.php:2223:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(agent_id, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/brokeragent/AgentProfileController.php-2224-
+app/Http/Controllers/brokeragent/AgentProfileController.php-2225-        ->pluck('agent_id'); 
+app/Http/Controllers/brokeragent/AgentProfileController.php-2226-        // Get all 'agent_id' values
+app/Http/Controllers/brokeragent/AgentProfileController.php-2227-
+app/Http/Controllers/brokeragent/AgentProfileController.php-2228-
+--
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-42-    {
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-43-        $insurance = insurance_admin::orderBy('id', 'desc')->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php:44:        $insurancelife = insurance_admin::whereRaw("find_in_set('Life-Health',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php:45:        $insuranceProperty = insurance_admin::whereRaw("find_in_set('Property-Casualty',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php:46:        $insuranceAnnuity = insurance_admin::whereRaw("find_in_set('Annuity',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php:47:        $insuranceBond = insurance_admin::whereRaw("find_in_set('Bond',type_of_insurance_company)")->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-48-
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-49-        return view('broker-agent/insurance/insurance',compact('insurance','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond'));
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-50-    }
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-51-
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-52-    /**
+--
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-689-    $InsuranceCompanies = DB::table('insurancecompany')->where('type','=','Insurance Company')->orderBy('company_name','ASC')->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-690-    $InsuranceCompaniesWithProducts = DB::table('insurancecompany')
+app/Http/Controllers/brokeragent/MemberInsuranceController.php:691:            ->select('insurancecompany.*',DB::raw('GROUP_CONCAT(insurance_product.product_id) as product_ids'))
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-692-            ->leftJoin('insurance_product','insurancecompany.id','=','insurance_product.insurance_id')
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-693-            ->where('insurancecompany.type','=','Insurance Company')
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-694-            ->orderBy('company_name','ASC')->groupBy('insurancecompany.id', 'insurancecompany.company_name')->get();
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-695-            // echo "<pre>";print_r($InsuranceCompaniesWithProducts);exit;
+app/Http/Controllers/brokeragent/MemberInsuranceController.php-696-    $usedInsuranceCompaniesForCommission = array();
+--
+app/Http/Controllers/employee/MemberhistoryController.php-146-                            ->leftJoin('producttypeInsurance', 'commercial_industry.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-147-                            ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:148:                            ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:149:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-150-                            ->select('commercial_industry.*')
+app/Http/Controllers/employee/MemberhistoryController.php-151-                            ->groupBy('commercial_industry.id')
+app/Http/Controllers/employee/MemberhistoryController.php-152-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-153-                    $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/MemberhistoryController.php-154-                            ->leftJoin('producttypeInsurance', 'commercial_bond.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-155-                            ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:156:                            ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:157:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-158-                            ->select('commercial_bond.*')
+app/Http/Controllers/employee/MemberhistoryController.php-159-                            ->groupBy('commercial_bond.id')
+app/Http/Controllers/employee/MemberhistoryController.php-160-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-161-                    $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/MemberhistoryController.php-162-                            ->leftJoin('producttypeInsurance', 'commercial_health.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-163-                            ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:164:                            ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:165:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-166-                            ->select('commercial_health.*')
+app/Http/Controllers/employee/MemberhistoryController.php-167-                            ->groupBy('commercial_health.id')
+app/Http/Controllers/employee/MemberhistoryController.php-168-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-169-                    $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/MemberhistoryController.php-170-                            ->leftJoin('producttypeInsurance', 'commercial_life.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-171-                            ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:172:                            ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:173:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-174-                            ->select('commercial_life.*')
+app/Http/Controllers/employee/MemberhistoryController.php-175-                            ->groupBy('commercial_life.id')
+app/Http/Controllers/employee/MemberhistoryController.php-176-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-177-                }
+app/Http/Controllers/employee/MemberhistoryController.php-178-            }  else if($request->Period == 'Yearly') {
+--
+app/Http/Controllers/employee/MemberhistoryController.php-207-                            ->leftJoin('producttypeInsurance', 'commercial_industry.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-208-                            ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:209:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-210-                            ->select('commercial_industry.*')
+app/Http/Controllers/employee/MemberhistoryController.php-211-                            ->groupBy('commercial_industry.id')
+app/Http/Controllers/employee/MemberhistoryController.php-212-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-213-                    $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/MemberhistoryController.php-214-                            ->leftJoin('producttypeInsurance', 'commercial_bond.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-215-                            ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:216:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-217-                            ->select('commercial_bond.*')
+app/Http/Controllers/employee/MemberhistoryController.php-218-                            ->groupBy('commercial_bond.id')
+app/Http/Controllers/employee/MemberhistoryController.php-219-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-220-                    $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/MemberhistoryController.php-221-                            ->leftJoin('producttypeInsurance', 'commercial_health.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-222-                            ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:223:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-224-                            ->select('commercial_health.*')
+app/Http/Controllers/employee/MemberhistoryController.php-225-                            ->groupBy('commercial_health.id')
+app/Http/Controllers/employee/MemberhistoryController.php-226-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-227-                    $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/MemberhistoryController.php-228-                            ->leftJoin('producttypeInsurance', 'commercial_life.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-229-                            ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php:230:                            ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-231-                            ->select('commercial_life.*')
+app/Http/Controllers/employee/MemberhistoryController.php-232-                            ->groupBy('commercial_life.id')
+app/Http/Controllers/employee/MemberhistoryController.php-233-                            ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-234-                }
+app/Http/Controllers/employee/MemberhistoryController.php-235-            }
+--
+app/Http/Controllers/employee/MemberhistoryController.php-241-                        ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-242-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:243:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:244:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-245-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/MemberhistoryController.php-246-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-247-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/MemberhistoryController.php-248-                        ->leftJoin('producttypeInsurance', 'commercial_bond.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-249-                        ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-250-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:251:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:252:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-253-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/MemberhistoryController.php-254-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-255-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/MemberhistoryController.php-256-                        ->leftJoin('producttypeInsurance', 'commercial_health.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-257-                        ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-258-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:259:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:260:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-261-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/MemberhistoryController.php-262-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-263-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/MemberhistoryController.php-264-                        ->leftJoin('producttypeInsurance', 'commercial_life.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-265-                        ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-266-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:267:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/MemberhistoryController.php:268:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-269-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/MemberhistoryController.php-270-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-271-            } else if($request->Period == 'Yearly'){
+app/Http/Controllers/employee/MemberhistoryController.php-272-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/MemberhistoryController.php-273-                        ->leftJoin('producttypeInsurance', 'commercial_industry.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-274-                        ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-275-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:276:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-277-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/MemberhistoryController.php-278-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-279-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/MemberhistoryController.php-280-                        ->leftJoin('producttypeInsurance', 'commercial_bond.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-281-                        ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-282-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:283:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-284-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/MemberhistoryController.php-285-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-286-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/MemberhistoryController.php-287-                        ->leftJoin('producttypeInsurance', 'commercial_health.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-288-                        ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-289-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:290:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-291-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/MemberhistoryController.php-292-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-293-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/MemberhistoryController.php-294-                        ->leftJoin('producttypeInsurance', 'commercial_life.member_id', '=', 'producttypeInsurance.memberid')
+app/Http/Controllers/employee/MemberhistoryController.php-295-                        ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-296-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:297:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int) $request->year])
+app/Http/Controllers/employee/MemberhistoryController.php-298-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/MemberhistoryController.php-299-                        ->get();
+app/Http/Controllers/employee/MemberhistoryController.php-300-            } else if($request->Period == 'Custom'){
+app/Http/Controllers/employee/MemberhistoryController.php-301-            
+app/Http/Controllers/employee/MemberhistoryController.php-302-                $datains = DB::table('commercial_industry')
+--
+app/Http/Controllers/employee/MemberhistoryController.php-304-                        ->where('commercial_industry.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-305-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:306:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/MemberhistoryController.php-307-                            $request->fromDate,
+app/Http/Controllers/employee/MemberhistoryController.php-308-                            $request->toDate
+app/Http/Controllers/employee/MemberhistoryController.php-309-                        ])
+app/Http/Controllers/employee/MemberhistoryController.php-310-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/MemberhistoryController.php-311-                        ->get();
+--
+app/Http/Controllers/employee/MemberhistoryController.php-314-                        ->where('commercial_bond.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-315-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:316:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/MemberhistoryController.php-317-                            $request->fromDate,
+app/Http/Controllers/employee/MemberhistoryController.php-318-                            $request->toDate
+app/Http/Controllers/employee/MemberhistoryController.php-319-                        ])
+app/Http/Controllers/employee/MemberhistoryController.php-320-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/MemberhistoryController.php-321-                        ->get();
+--
+app/Http/Controllers/employee/MemberhistoryController.php-324-                        ->where('commercial_health.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-325-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:326:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/MemberhistoryController.php-327-                            $request->fromDate,
+app/Http/Controllers/employee/MemberhistoryController.php-328-                            $request->toDate
+app/Http/Controllers/employee/MemberhistoryController.php-329-                        ])
+app/Http/Controllers/employee/MemberhistoryController.php-330-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/MemberhistoryController.php-331-                        ->get();
+--
+app/Http/Controllers/employee/MemberhistoryController.php-334-                        ->where('commercial_life.member_id', $request->Member)
+app/Http/Controllers/employee/MemberhistoryController.php-335-                        ->where('producttypeInsurance.name', $request->Product)
+app/Http/Controllers/employee/MemberhistoryController.php:336:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/MemberhistoryController.php-337-                            $request->fromDate,
+app/Http/Controllers/employee/MemberhistoryController.php-338-                            $request->toDate
+app/Http/Controllers/employee/MemberhistoryController.php-339-                        ])
+app/Http/Controllers/employee/MemberhistoryController.php-340-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/MemberhistoryController.php-341-                        ->get();
+--
+app/Http/Controllers/employee/EmployeeProfileController.php-42-        
+app/Http/Controllers/employee/EmployeeProfileController.php-43-        $employeeDetail = employee_admin::select('*',
+app/Http/Controllers/employee/EmployeeProfileController.php:44:            DB::raw('(CASE WHEN status = "1" THEN "Active" '        
+app/Http/Controllers/employee/EmployeeProfileController.php-45-        . 'WHEN status = "0" THEN "In Active" '                    
+app/Http/Controllers/employee/EmployeeProfileController.php-46-        . 'END) AS status_text'))->where('id',$employeeID)->first();
+app/Http/Controllers/employee/EmployeeProfileController.php-47-        $position = Position::All(); 
+app/Http/Controllers/employee/EmployeeProfileController.php-48-      $branch  = DB::table('branches')->select('city')->groupBy('city')->get();
+app/Http/Controllers/employee/EmployeeProfileController.php-49-        $personalInfoData = EmployeePersonalInfo::where('employee_id',$employeeID)->get()->toArray();
+--
+app/Http/Controllers/employee/AppointmentController.php-321-
+app/Http/Controllers/employee/AppointmentController.php-322-
+app/Http/Controllers/employee/AppointmentController.php:323:        $employee1 = DB::Table('empschedules')->selectRaw('TIMEDIFF(emp_out,emp_in) as total,TIMEDIFF(launch_out,launch_in) as breaktime,TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,emp_out,launch_in,launch_out,emp_in,ip_address,note,emp_in_date,id,employee_id,launch_out_second,launch_in_second')->whereBetween('emp_in_date', [$start, $end])->get();
+app/Http/Controllers/employee/AppointmentController.php-324-
+app/Http/Controllers/employee/AppointmentController.php-325-
+app/Http/Controllers/employee/AppointmentController.php-326-
+app/Http/Controllers/employee/AppointmentController.php-327-        $sum = 0; 
+app/Http/Controllers/employee/AppointmentController.php-328-
+--
+app/Http/Controllers/employee/AppointmentController.php-635-        $work_type_emp = DB::table('employees')
+app/Http/Controllers/employee/AppointmentController.php-636-            ->select('id', 'fname', 'mname', 'lname')
+app/Http/Controllers/employee/AppointmentController.php:637:            ->whereRaw('FIND_IN_SET(?, work_responsibility)', [$work_type])
+app/Http/Controllers/employee/AppointmentController.php-638-            ->get();
+app/Http/Controllers/employee/AppointmentController.php-639-
+app/Http/Controllers/employee/AppointmentController.php-640-        $list = '<option value="">Select</option>';
+app/Http/Controllers/employee/AppointmentController.php-641-
+app/Http/Controllers/employee/AppointmentController.php-642-
+--
+app/Http/Controllers/employee/AppointmentController.php-3010-
+app/Http/Controllers/employee/AppointmentController.php-3011-
+app/Http/Controllers/employee/AppointmentController.php:3012:        $employee1 = DB::Table('empschedules')->selectRaw('TIMEDIFF(emp_out,emp_in) as total,TIMEDIFF(launch_out,launch_in) as breaktime,TIMEDIFF(launch_out_second,launch_in_second) as breaktime1,emp_out,launch_in,launch_out,emp_in,ip_address,note,emp_in_date,id,employee_id,launch_out_second,launch_in_second')->whereBetween('emp_in_date', [$start, $end])->get();
+app/Http/Controllers/employee/AppointmentController.php-3013-
+app/Http/Controllers/employee/AppointmentController.php-3014-
+app/Http/Controllers/employee/AppointmentController.php-3015-
+app/Http/Controllers/employee/AppointmentController.php-3016-        $sum = 0; 
+app/Http/Controllers/employee/AppointmentController.php-3017-
+--
+app/Http/Controllers/employee/AdminCustomerController.php-1347-        ->where('country', $request->filename3)
+app/Http/Controllers/employee/AdminCustomerController.php-1348-        ->where('state', $request->filename4)
+app/Http/Controllers/employee/AdminCustomerController.php:1349:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(filename, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/employee/AdminCustomerController.php-1350-        ->pluck('filename'); // Get all 'filename' values in the query results
+app/Http/Controllers/employee/AdminCustomerController.php-1351-
+app/Http/Controllers/employee/AdminCustomerController.php-1352-    // Fetch the first record from the sorted data
+app/Http/Controllers/employee/AdminCustomerController.php-1353-    $firstFilename = $record->first();
+app/Http/Controllers/employee/AdminCustomerController.php-1354-
+--
+app/Http/Controllers/employee/EmployeeInsuranceController.php-71-        $emp= DB::table('employees')->where('id',Auth::user()->id)->first();
+app/Http/Controllers/employee/EmployeeInsuranceController.php-72-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:73:        $insurancelife = insurance_admin::whereRaw("find_in_set('Life-Health',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/EmployeeInsuranceController.php-74-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:75:        $insuranceProperty = insurance_admin::whereRaw("find_in_set('Property-Casualty',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/EmployeeInsuranceController.php-76-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:77:        $insuranceAnnuity = insurance_admin::whereRaw("find_in_set('Annuity',type_of_insurance_company)")->get(); 
+app/Http/Controllers/employee/EmployeeInsuranceController.php-78-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:79:        $insuranceBond = insurance_admin::whereRaw("find_in_set('Bond',type_of_insurance_company)")->get();     
+app/Http/Controllers/employee/EmployeeInsuranceController.php-80-
+app/Http/Controllers/employee/EmployeeInsuranceController.php-81-        $insurance = insurance_admin::orderby('id','desc')->get();
+app/Http/Controllers/employee/EmployeeInsuranceController.php-82-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:83:        $insuranceWholesaler = insurance_admin::whereRaw("find_in_set('Insurance Company Wholesaler',type)")->get();
+app/Http/Controllers/employee/EmployeeInsuranceController.php-84-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:85:        $insuranceBroker = insurance_admin::whereRaw("find_in_set('Insurance Company Broker',type)")->get();
+app/Http/Controllers/employee/EmployeeInsuranceController.php-86-
+app/Http/Controllers/employee/EmployeeInsuranceController.php-87-        return view('/employee/insurance/insurance',compact('insurance','emp','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond','insuranceWholesaler','insuranceBroker'));
+app/Http/Controllers/employee/EmployeeInsuranceController.php-88-
+app/Http/Controllers/employee/EmployeeInsuranceController.php-89-    }
+app/Http/Controllers/employee/EmployeeInsuranceController.php-90-
+--
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1125-    $InsuranceCompaniesWithProducts = DB::table('insurancecompany')
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1126-
+app/Http/Controllers/employee/EmployeeInsuranceController.php:1127:            ->select('insurancecompany.*',DB::raw('GROUP_CONCAT(insurance_product.product_id) as product_ids'))
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1128-
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1129-            ->leftJoin('insurance_product','insurancecompany.id','=','insurance_product.insurance_id')
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1130-
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1131-            ->where('insurancecompany.type','=','Insurance Company')
+app/Http/Controllers/employee/EmployeeInsuranceController.php-1132-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-159-        $admin_license = DB::table('admin_license')
+app/Http/Controllers/employee/EmployeeDashboardController.php-160-
+app/Http/Controllers/employee/EmployeeDashboardController.php:161:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])  // Filter for current and future licenses
+app/Http/Controllers/employee/EmployeeDashboardController.php-162-
+app/Http/Controllers/employee/EmployeeDashboardController.php:163:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])     // Skip records beyond next year
+app/Http/Controllers/employee/EmployeeDashboardController.php-164-
+app/Http/Controllers/employee/EmployeeDashboardController.php-165-        ->where('type', 'Business License')     // Filter for Business License
+app/Http/Controllers/employee/EmployeeDashboardController.php-166-
+app/Http/Controllers/employee/EmployeeDashboardController.php-167-        ->get();
+app/Http/Controllers/employee/EmployeeDashboardController.php-168-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-171-        $admin_licenseProfessional = DB::table('admin_license')
+app/Http/Controllers/employee/EmployeeDashboardController.php-172-
+app/Http/Controllers/employee/EmployeeDashboardController.php:173:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])  // Filter for current and future licenses
+app/Http/Controllers/employee/EmployeeDashboardController.php-174-
+app/Http/Controllers/employee/EmployeeDashboardController.php:175:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])     // Skip records beyond next year
+app/Http/Controllers/employee/EmployeeDashboardController.php-176-
+app/Http/Controllers/employee/EmployeeDashboardController.php-177-        ->where('type', 'Professional License')     // Filter for Professional License
+app/Http/Controllers/employee/EmployeeDashboardController.php-178-
+app/Http/Controllers/employee/EmployeeDashboardController.php-179-        ->get();
+app/Http/Controllers/employee/EmployeeDashboardController.php-180-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-1193-
+app/Http/Controllers/employee/EmployeeDashboardController.php-1194-
+app/Http/Controllers/employee/EmployeeDashboardController.php:1195:        $del = DB::Table('empschedules')->whereBetween('emp_in_date', [$monday, $friday])->where('employee_id', '=', $id)->where('emp_in_date', '=', date('Y-m-d'))->selectRaw('emp_in,emp_out,launch_out,launch_in,launch_out_second,launch_in_second')->first();
+app/Http/Controllers/employee/EmployeeDashboardController.php-1196-
+app/Http/Controllers/employee/EmployeeDashboardController.php-1197-
+app/Http/Controllers/employee/EmployeeDashboardController.php-1198-
+app/Http/Controllers/employee/EmployeeDashboardController.php-1199-        if (empty($del->emp_in)) {
+app/Http/Controllers/employee/EmployeeDashboardController.php-1200-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-1281-            ->where('employee_id', '=', $id)
+app/Http/Controllers/employee/EmployeeDashboardController.php-1282-            ->whereNotNull('emp_out')
+app/Http/Controllers/employee/EmployeeDashboardController.php:1283:            ->selectRaw('
+app/Http/Controllers/employee/EmployeeDashboardController.php-1284-                TIMEDIFF(emp_out, emp_in) as total,
+app/Http/Controllers/employee/EmployeeDashboardController.php-1285-                TIMEDIFF(launch_out, launch_in) as breaktime,
+app/Http/Controllers/employee/EmployeeDashboardController.php-1286-                TIMEDIFF(launch_out_second, launch_in_second) as breaktime1,
+app/Http/Controllers/employee/EmployeeDashboardController.php-1287-                emp_out,
+app/Http/Controllers/employee/EmployeeDashboardController.php-1288-                launch_in,
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3578-                        'commonregisters.nametype as miss'
+app/Http/Controllers/employee/EmployeeDashboardController.php-3579-                    )
+app/Http/Controllers/employee/EmployeeDashboardController.php:3580:                    ->selectRaw("
+app/Http/Controllers/employee/EmployeeDashboardController.php-3581-                        REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3582-                            REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3583-                                REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3584-                                    REPLACE(business_no, '(', ''),
+app/Http/Controllers/employee/EmployeeDashboardController.php-3585-                                    ')', ''
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3622-                            'financial_service_clients.borrower_nametype as miss'
+app/Http/Controllers/employee/EmployeeDashboardController.php-3623-                        )
+app/Http/Controllers/employee/EmployeeDashboardController.php:3624:                        ->selectRaw("
+app/Http/Controllers/employee/EmployeeDashboardController.php-3625-                            REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3626-                                REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3627-                                    REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3628-                                        REPLACE(borrower_telno1, '(', ''),
+app/Http/Controllers/employee/EmployeeDashboardController.php-3629-                                        ')', ''
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3661-                                'commercial_mtg_clients.borrower_nametype as miss'
+app/Http/Controllers/employee/EmployeeDashboardController.php-3662-                            )
+app/Http/Controllers/employee/EmployeeDashboardController.php:3663:                            ->selectRaw("
+app/Http/Controllers/employee/EmployeeDashboardController.php-3664-                                REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3665-                                    REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3666-                                        REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3667-                                            REPLACE(borrower_telno1, '(', ''),
+app/Http/Controllers/employee/EmployeeDashboardController.php-3668-                                            ')', ''
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3755-                            'client_employee.status'
+app/Http/Controllers/employee/EmployeeDashboardController.php-3756-                        )
+app/Http/Controllers/employee/EmployeeDashboardController.php:3757:                        ->selectRaw("
+app/Http/Controllers/employee/EmployeeDashboardController.php-3758-                            REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3759-                                REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3760-                                    REPLACE(
+app/Http/Controllers/employee/EmployeeDashboardController.php-3761-                                        REPLACE(telephoneNo1, '(', ''),
+app/Http/Controllers/employee/EmployeeDashboardController.php-3762-                                        ')', ''
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3796-            )
+app/Http/Controllers/employee/EmployeeDashboardController.php-3797-
+app/Http/Controllers/employee/EmployeeDashboardController.php:3798:                  ->selectRaw("REPLACE(REPLACE(REPLACE(REPLACE(business_no, '(', ''),')',''),' ',''),'-','')  as business_no")
+app/Http/Controllers/employee/EmployeeDashboardController.php-3799-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3800-              ->where(function($query) use ($name) {
+app/Http/Controllers/employee/EmployeeDashboardController.php-3801-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3802-                $query->where('business_name', 'like', '%' . $name . '%')
+app/Http/Controllers/employee/EmployeeDashboardController.php-3803-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3838-        )
+app/Http/Controllers/employee/EmployeeDashboardController.php-3839-
+app/Http/Controllers/employee/EmployeeDashboardController.php:3840:              ->selectRaw("REPLACE(REPLACE(REPLACE(REPLACE(business_no, '(', ''),')',''),' ',''),'-','')  as business_no")
+app/Http/Controllers/employee/EmployeeDashboardController.php-3841-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3842-          ->where(function($query) use ($name) {
+app/Http/Controllers/employee/EmployeeDashboardController.php-3843-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3844-            $query->where('cname', 'like', '%' . $name . '%')
+app/Http/Controllers/employee/EmployeeDashboardController.php-3845-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3924-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3925-
+app/Http/Controllers/employee/EmployeeDashboardController.php:3926:            //  ->selectRaw("REPLACE(REPLACE(REPLACE(REPLACE(business_no, '(', ''),')',''),' ',''),'-','')  as business_no")->where('business_name', 'LIKE', "%{$query}%")->orwhere('business_no', 'LIKE', "%{$query}%")->orwhere('employee_id', 'LIKE', "%{$query}%")->orwhere('firstName', 'LIKE', "%{$query}%")->orwhere('lastName', 'LIKE', "%{$query}%")->get();
+app/Http/Controllers/employee/EmployeeDashboardController.php-3927-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3928-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3929-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3930-            //  $datas = $employ1;
+app/Http/Controllers/employee/EmployeeDashboardController.php-3931-
+--
+app/Http/Controllers/employee/EmployeeDashboardController.php-3992-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3993-
+app/Http/Controllers/employee/EmployeeDashboardController.php:3994:             ->selectRaw("REPLACE(REPLACE(REPLACE(REPLACE(telephone1, '(', ''),')',''),' ',''),'-','')  as business_no")
+app/Http/Controllers/employee/EmployeeDashboardController.php-3995-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3996-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3997-
+app/Http/Controllers/employee/EmployeeDashboardController.php-3998-             ->where('bankname', 'LIKE', "%{$query}%")->orwhere('telephone1', 'LIKE', "%{$query}%")->orwhere('routingnumber', 'LIKE', "%{$query}%")->orwhere('branchname', 'LIKE', "%{$query}%")->orwhere('branchcontactname', 'LIKE', "%{$query}%")->get();
+app/Http/Controllers/employee/EmployeeDashboardController.php-3999-
+--
+app/Http/Controllers/employee/AdminAgentController.php-1357-    $query = DB::table('agents')
+app/Http/Controllers/employee/AdminAgentController.php-1358-        ->where('usertype', $request->filename2)
+app/Http/Controllers/employee/AdminAgentController.php:1359:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(agent_id, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/employee/AdminAgentController.php-1360-        ->pluck('agent_id'); // Get all 'agent_id' values
+app/Http/Controllers/employee/AdminAgentController.php-1361-
+app/Http/Controllers/employee/AdminAgentController.php-1362-    // Fetch the first record from the sorted data
+app/Http/Controllers/employee/AdminAgentController.php-1363-    $firstFilename = $query->first(); // First 'agent_id' from the sorted results
+app/Http/Controllers/employee/AdminAgentController.php-1364-
+--
+app/Http/Controllers/employee/AdminAgentController.php-1391-    $query = DB::table('agents')
+app/Http/Controllers/employee/AdminAgentController.php-1392-        ->where('usertype', $fl2)
+app/Http/Controllers/employee/AdminAgentController.php:1393:        ->orderBy(DB::raw('CAST(SUBSTRING_INDEX(agent_id, "-", -1) AS UNSIGNED)'), 'desc')
+app/Http/Controllers/employee/AdminAgentController.php-1394-        ->pluck('agent_id'); // Get all 'agent_id' values
+app/Http/Controllers/employee/AdminAgentController.php-1395-
+app/Http/Controllers/employee/AdminAgentController.php-1396-    // Fetch the first record from the sorted data
+app/Http/Controllers/employee/AdminAgentController.php-1397-    $firstFilename = $query->first(); // First 'agent_id' from the sorted results
+app/Http/Controllers/employee/AdminAgentController.php-1398-
+--
+app/Http/Controllers/employee/AdminInsuranceController.php-71-        $insurance = insurance_admin::All();
+app/Http/Controllers/employee/AdminInsuranceController.php-72-
+app/Http/Controllers/employee/AdminInsuranceController.php:73:        $insurancelife = insurance_admin::whereRaw("find_in_set('Life-Health',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/AdminInsuranceController.php-74-
+app/Http/Controllers/employee/AdminInsuranceController.php:75:        $insuranceProperty = insurance_admin::whereRaw("find_in_set('Property-Casualty',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/AdminInsuranceController.php-76-
+app/Http/Controllers/employee/AdminInsuranceController.php:77:        $insuranceAnnuity = insurance_admin::whereRaw("find_in_set('Annuity',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/AdminInsuranceController.php-78-
+app/Http/Controllers/employee/AdminInsuranceController.php:79:        $insuranceBond = insurance_admin::whereRaw("find_in_set('Bond',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/AdminInsuranceController.php-80-
+app/Http/Controllers/employee/AdminInsuranceController.php:81:        $insuranceWholesaler = insurance_admin::whereRaw("find_in_set('Insurance Company Wholesaler',type)")->get();
+app/Http/Controllers/employee/AdminInsuranceController.php-82-
+app/Http/Controllers/employee/AdminInsuranceController.php:83:        $insuranceBroker = insurance_admin::whereRaw("find_in_set('Insurance Company Broker',type)")->get();
+app/Http/Controllers/employee/AdminInsuranceController.php-84-
+app/Http/Controllers/employee/AdminInsuranceController.php-85-
+app/Http/Controllers/employee/AdminInsuranceController.php-86-
+app/Http/Controllers/employee/AdminInsuranceController.php-87-        return view('/employee/insurance/insurance',compact('insurance','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond','insuranceWholesaler','insuranceBroker'));
+app/Http/Controllers/employee/AdminInsuranceController.php-88-
+--
+app/Http/Controllers/employee/AdminInsuranceController.php-1657-    $InsuranceCompaniesWithProducts = DB::table('insurancecompany')
+app/Http/Controllers/employee/AdminInsuranceController.php-1658-
+app/Http/Controllers/employee/AdminInsuranceController.php:1659:            ->select('insurancecompany.*',DB::raw('GROUP_CONCAT(insurance_product.product_id) as product_ids'))
+app/Http/Controllers/employee/AdminInsuranceController.php-1660-
+app/Http/Controllers/employee/AdminInsuranceController.php-1661-            ->leftJoin('insurance_product','insurancecompany.id','=','insurance_product.insurance_id')
+app/Http/Controllers/employee/AdminInsuranceController.php-1662-
+app/Http/Controllers/employee/AdminInsuranceController.php-1663-            ->where('insurancecompany.type','=','Insurance Company')
+app/Http/Controllers/employee/AdminInsuranceController.php-1664-
+--
+app/Http/Controllers/employee/EmployeememberController.php-30-    {
+app/Http/Controllers/employee/EmployeememberController.php-31-        $emp= DB::table('employees')->where('id',Auth::user()->id)->first();
+app/Http/Controllers/employee/EmployeememberController.php:32:        $insurancelife = insurance_admin::whereRaw("find_in_set('Life-Health',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/EmployeememberController.php:33:        $insuranceProperty = insurance_admin::whereRaw("find_in_set('Property-Casualty',type_of_insurance_company)")->get();
+app/Http/Controllers/employee/EmployeememberController.php:34:        $insuranceAnnuity = insurance_admin::whereRaw("find_in_set('Annuity',type_of_insurance_company)")->get(); 
+app/Http/Controllers/employee/EmployeememberController.php:35:        $insuranceBond = insurance_admin::whereRaw("find_in_set('Bond',type_of_insurance_company)")->get();     
+app/Http/Controllers/employee/EmployeememberController.php-36-        $insurance = insurance_admin::orderby('insuranceid','asc')->get();
+app/Http/Controllers/employee/EmployeememberController.php-37-        return view('/employee/insurance/insurance',compact('insurance','emp','insurancelife','insuranceProperty','insuranceAnnuity','insuranceBond'));
+app/Http/Controllers/employee/EmployeememberController.php-38-    }
+app/Http/Controllers/employee/EmployeememberController.php-39-
+app/Http/Controllers/employee/EmployeememberController.php-40-    /**
+--
+app/Http/Controllers/employee/InsurancehistoryController.php-117-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/InsurancehistoryController.php-118-                        ->where('commercial_industry.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:119:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/InsurancehistoryController.php:120:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-121-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-122-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-123-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/InsurancehistoryController.php-124-                        ->where('commercial_bond.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:125:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/InsurancehistoryController.php:126:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-127-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-128-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-129-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/InsurancehistoryController.php-130-                        ->where('commercial_health.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:131:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/InsurancehistoryController.php:132:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-133-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-134-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-135-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/InsurancehistoryController.php-136-                        ->where('commercial_life.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:137:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/InsurancehistoryController.php:138:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-139-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-140-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-141-            } else if($request->Period == 'Yearly'){
+app/Http/Controllers/employee/InsurancehistoryController.php-142-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/InsurancehistoryController.php-143-                        ->where('commercial_industry.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:144:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-145-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-146-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-147-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/InsurancehistoryController.php-148-                        ->where('commercial_bond.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:149:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-150-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-151-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-152-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/InsurancehistoryController.php-153-                        ->where('commercial_health.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:154:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-155-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-156-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-157-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/InsurancehistoryController.php-158-                        ->where('commercial_life.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:159:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/InsurancehistoryController.php-160-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-161-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-162-            } else if($request->Period == 'Custom'){
+app/Http/Controllers/employee/InsurancehistoryController.php-163-            
+app/Http/Controllers/employee/InsurancehistoryController.php-164-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/InsurancehistoryController.php-165-                        ->where('commercial_industry.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:166:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/InsurancehistoryController.php-167-                            $request->fromDate,
+app/Http/Controllers/employee/InsurancehistoryController.php-168-                            $request->toDate
+app/Http/Controllers/employee/InsurancehistoryController.php-169-                        ])
+app/Http/Controllers/employee/InsurancehistoryController.php-170-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-171-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-172-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/InsurancehistoryController.php-173-                        ->where('commercial_bond.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:174:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/InsurancehistoryController.php-175-                            $request->fromDate,
+app/Http/Controllers/employee/InsurancehistoryController.php-176-                            $request->toDate
+app/Http/Controllers/employee/InsurancehistoryController.php-177-                        ])
+app/Http/Controllers/employee/InsurancehistoryController.php-178-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-179-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-180-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/InsurancehistoryController.php-181-                        ->where('commercial_health.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:182:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/InsurancehistoryController.php-183-                            $request->fromDate,
+app/Http/Controllers/employee/InsurancehistoryController.php-184-                            $request->toDate
+app/Http/Controllers/employee/InsurancehistoryController.php-185-                        ])
+app/Http/Controllers/employee/InsurancehistoryController.php-186-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-187-                        ->get();
+app/Http/Controllers/employee/InsurancehistoryController.php-188-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/InsurancehistoryController.php-189-                        ->where('commercial_life.wholseller', $request->Company)
+app/Http/Controllers/employee/InsurancehistoryController.php:190:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/InsurancehistoryController.php-191-                            $request->fromDate,
+app/Http/Controllers/employee/InsurancehistoryController.php-192-                            $request->toDate
+app/Http/Controllers/employee/InsurancehistoryController.php-193-                        ])
+app/Http/Controllers/employee/InsurancehistoryController.php-194-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/InsurancehistoryController.php-195-                        ->get();
+--
+app/Http/Controllers/employee/AgenthistoryController.php-117-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/AgenthistoryController.php-118-                        ->where('commercial_industry.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:119:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/AgenthistoryController.php:120:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-121-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/AgenthistoryController.php-122-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-123-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/AgenthistoryController.php-124-                        ->where('commercial_bond.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:125:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/AgenthistoryController.php:126:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-127-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/AgenthistoryController.php-128-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-129-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/AgenthistoryController.php-130-                        ->where('commercial_health.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:131:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/AgenthistoryController.php:132:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-133-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/AgenthistoryController.php-134-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-135-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/AgenthistoryController.php-136-                        ->where('commercial_life.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:137:                        ->whereRaw("MONTH(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Month])
+app/Http/Controllers/employee/AgenthistoryController.php:138:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-139-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/AgenthistoryController.php-140-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-141-            } else if($request->Period == 'Yearly'){
+app/Http/Controllers/employee/AgenthistoryController.php-142-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/AgenthistoryController.php-143-                        ->where('commercial_industry.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:144:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-145-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/AgenthistoryController.php-146-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-147-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/AgenthistoryController.php-148-                        ->where('commercial_bond.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:149:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-150-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/AgenthistoryController.php-151-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-152-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/AgenthistoryController.php-153-                        ->where('commercial_health.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:154:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-155-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/AgenthistoryController.php-156-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-157-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/AgenthistoryController.php-158-                        ->where('commercial_life.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:159:                        ->whereRaw("YEAR(STR_TO_DATE(transactiondate, '%m/%d/%Y')) = ?", [(int)$request->Year])
+app/Http/Controllers/employee/AgenthistoryController.php-160-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/AgenthistoryController.php-161-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-162-            } else if($request->Period == 'Custom'){
+app/Http/Controllers/employee/AgenthistoryController.php-163-            
+app/Http/Controllers/employee/AgenthistoryController.php-164-                $datains = DB::table('commercial_industry')
+app/Http/Controllers/employee/AgenthistoryController.php-165-                        ->where('commercial_industry.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:166:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/AgenthistoryController.php-167-                            $request->fromDate,
+app/Http/Controllers/employee/AgenthistoryController.php-168-                            $request->toDate
+app/Http/Controllers/employee/AgenthistoryController.php-169-                        ])
+app/Http/Controllers/employee/AgenthistoryController.php-170-                        ->select('commercial_industry.*')
+app/Http/Controllers/employee/AgenthistoryController.php-171-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-172-                $datainb = DB::table('commercial_bond')
+app/Http/Controllers/employee/AgenthistoryController.php-173-                        ->where('commercial_bond.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:174:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/AgenthistoryController.php-175-                            $request->fromDate,
+app/Http/Controllers/employee/AgenthistoryController.php-176-                            $request->toDate
+app/Http/Controllers/employee/AgenthistoryController.php-177-                        ])
+app/Http/Controllers/employee/AgenthistoryController.php-178-                        ->select('commercial_bond.*')
+app/Http/Controllers/employee/AgenthistoryController.php-179-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-180-                $datainh = DB::table('commercial_health')
+app/Http/Controllers/employee/AgenthistoryController.php-181-                        ->where('commercial_health.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:182:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/AgenthistoryController.php-183-                            $request->fromDate,
+app/Http/Controllers/employee/AgenthistoryController.php-184-                            $request->toDate
+app/Http/Controllers/employee/AgenthistoryController.php-185-                        ])
+app/Http/Controllers/employee/AgenthistoryController.php-186-                        ->select('commercial_health.*')
+app/Http/Controllers/employee/AgenthistoryController.php-187-                        ->get();
+app/Http/Controllers/employee/AgenthistoryController.php-188-                $datainl = DB::table('commercial_life')
+app/Http/Controllers/employee/AgenthistoryController.php-189-                        ->where('commercial_life.wholseller', $request->Companyname)
+app/Http/Controllers/employee/AgenthistoryController.php:190:                        ->whereRaw("STR_TO_DATE(transactiondate, '%m/%d/%Y') BETWEEN STR_TO_DATE(?, '%m/%d/%Y') AND STR_TO_DATE(?, '%m/%d/%Y')", [
+app/Http/Controllers/employee/AgenthistoryController.php-191-                            $request->fromDate,
+app/Http/Controllers/employee/AgenthistoryController.php-192-                            $request->toDate
+app/Http/Controllers/employee/AgenthistoryController.php-193-                        ])
+app/Http/Controllers/employee/AgenthistoryController.php-194-                        ->select('commercial_life.*')
+app/Http/Controllers/employee/AgenthistoryController.php-195-                        ->get();
+--
+app/Http/Controllers/HomeController.php-61-        $nextYear = date('Y', strtotime('+1 year'));
+app/Http/Controllers/HomeController.php-62-        $admin_license = DB::table('admin_license')
+app/Http/Controllers/HomeController.php:63:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])  // Filter for current and future licenses
+app/Http/Controllers/HomeController.php:64:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])     // Skip records beyond next year
+app/Http/Controllers/HomeController.php-65-        ->where('type', 'Business License')     // Filter for Business License
+app/Http/Controllers/HomeController.php-66-        ->get();
+app/Http/Controllers/HomeController.php-67-    
+app/Http/Controllers/HomeController.php-68-    $admin_licenseProfessional = DB::table('admin_license')
+app/Http/Controllers/HomeController.php:69:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])  // Filter for current and future licenses
+app/Http/Controllers/HomeController.php:70:        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])     // Skip records beyond next year
+app/Http/Controllers/HomeController.php-71-        ->where('type', 'Professional License')     // Filter for Professional License
+app/Http/Controllers/HomeController.php-72-        ->get();
+app/Http/Controllers/HomeController.php-73-
+app/Http/Controllers/HomeController.php-74-        $Insurancelicense = DB::table('Insurancelicense')->get();
+app/Http/Controllers/HomeController.php-75-

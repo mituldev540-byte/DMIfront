@@ -1,0 +1,68 @@
+@extends('employee.employeelayouts.app')
+@section('main-content')
+<!-- MAIN -->
+
+      <div class="main">
+         <!-- MAIN CONTENT -->
+
+                  <section class="content-header">
+   <div class="row">
+      <div class="col-md-6 text-left">
+            <a href="{{url('/employee/empagencyagent')}}"><h3 style="color: #6c757d !important; margin:0;">Index</h3></a>
+        </div>
+      <div class="col-md-6 text-right">
+         <h3 style="margin:0;">Agencyagent Login Page</h3>
+      </div>
+   </div>
+</section>
+         <div class="main-content">
+            <div class="container-fluid">
+               <div class="">
+                  <div class="box box-success">
+                     <div class="box-header">
+                     <form role="form" method="post" class="" id="" action="{{route('empagencyagent.updateagencyagent',$employee->id)}}"  enctype="multipart/form-data">
+                        {{csrf_field()}} {{method_field('post')}} 
+                           <div class="col-md-12">
+                              
+                              <div class="form-tab">
+                                 <label class="col-md-4">Add Text :</label>
+                                 <div class="col-md-5">
+                                    <textarea class="form-control-main" name="details" rows="3" placeholder="Add Text in Login page">{{$employee->details}}</textarea>
+                                 </div>
+                              </div>
+                              
+                              <div class="form-tab">
+                                 <label class="col-md-4">Add Photo :</label>
+                                 <div class="col-md-5">
+                                    <input class="form-control" name="photo" placeholder="Email" type="file">
+                                     <br>                
+                                  <img src="{{asset('public/agencyagent/img','')}}/{{$employee->photo}}" alt="img" width="100px">
+                                    @if ($errors->has('photo'))
+                                      <span class="help-block">
+                                        <strong>{{ $errors->first('photo') }}</strong>
+                                      </span>
+                                    @endif  
+                                 </div>
+                              </div>
+                           </div>
+                        </div>
+                        <div class="modal-footer">
+                           <div class="col-xs-12">
+                              <div class="btn-box">
+                                    <ul>
+                                       <li><button type="submit" class="btn_new_save" style="">Save</button></li>
+                                    </ul>
+                              </div>
+                           </div>
+                        </div>
+                     <form>
+                     </div>
+                  </div>
+               </div>
+                  
+            </div>
+         </div>
+      </div>
+
+@endsection()
+

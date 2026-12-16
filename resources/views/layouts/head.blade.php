@@ -1,0 +1,132 @@
+	<meta charset="utf-8">
+
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<meta name="csrf-token" content="{{ csrf_token() }}" />
+
+	<title>Do My Insurance</title>
+
+	<link rel="icon" href="favicon.ico" type="image/x-icon" />
+
+	<link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet"> 
+
+	<link href="https://fonts.googleapis.com/css?family=Proza+Libre" rel="stylesheet" />
+
+	<link rel="stylesheet" type="text/css" href="{{URL::asset('public/frontcss/css/main.css')}}" />s
+
+	<link rel="stylesheet" type="text/css" href="{{URL::asset('public/frontcss/css/bootstrap.css')}}" />
+
+	<link rel="stylesheet" type="text/css" href="{{URL::asset('public/frontcss/css/style.css')}}" />
+
+	<link rel="stylesheet" type="text/css" href="{{URL::asset('public/frontcss/css/font-awesome.min.css')}}" />
+
+
+
+	<style>
+
+	
+
+	</style>
+
+
+
+<!--
+
+<script type="text/javascript">
+
+		function startTime() {
+
+			var today = new Date();
+
+			var dd = today.getDate();
+
+			var h = today.getHours();
+
+			var m = today.getMinutes();
+
+			var s = today.getSeconds();
+
+			m = checkTime(m);
+
+			s = checkTime(s);
+
+			var mm = today.getMonth()+1;
+
+			var yyyy = today.getFullYear();
+
+			if(dd<10) {
+
+				dd = '0'+dd
+
+			}
+
+			if(mm<10) {
+
+				mm = '0'+mm
+
+			}
+
+			document.getElementById('txt').innerHTML = monthNames[mm]+" "+dd+" "+yyyy+" "+h + ":" + m + ":" + s;
+
+			var t = setTimeout(startTime, 500);
+
+		}
+
+		var monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+		function checkTime(i) {
+
+			if (i < 10) {i = "0" + i};
+
+			return i;
+
+		}
+
+	</script>
+
+	
+
+	
+
+<script type="text/javascript">
+
+$(document).ready(function(){
+
+	var url = window.location;
+
+
+
+// for sidebar menu but not for treeview submenu
+
+$('ul.fsc-menu li a').filter(function() {
+
+    return this.href == url;
+
+}).parent().siblings().removeClass('active').end().addClass('active');
+
+
+
+// for treeview which is like a submenu
+
+$('ul.submenu li a').filter(function() {
+
+    return this.href == url;
+
+}).parentsUntil(".submenu").siblings().removeClass('active').end().addClass('active');
+
+$('')
+
+});
+
+</script>-->
+
+
+
+
+
+
+
+
+

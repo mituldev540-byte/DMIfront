@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en-US">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <style>
+        body {
+            margin: 0px;
+            padding: 0px;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .btn-primary {
+    display: inline-block;
+    /* width: 80px; */
+    padding: 10px 0;
+    text-align: center;
+    font-size: 14px;
+    border-radius: 4px;
+    margin-right: 6px;
+    color: #FFF;
+    background: #5cb85c;
+}
+    </style>
+</head>
+
+<body>
+
+    <table style="width:600px; margin-top: 30px; border:1px solid #ccc; font-family: Arial, Helvetica, sans-serif;"
+        align="center">
+        <tr>
+            <td> <img src="{{ s3_private_url('employeescreen/' . $empscreen->photo) }}" alt="img" class="main-image" style="width: 300px;"> </td>
+        </tr>
+        <tr>
+            <td style="text-align: center; padding:10px;">
+                <table style="font-size:14px; text-align:center;" cellpadding="5">
+                <tr>
+            <td colspan = 3 style="color:#1e8fb9">You have requested to reset password</td>
+    </tr>
+    <tr>
+            <td colspan = 3>We can not simply send your old password.A unique link to reset your password has been generated for you.Click the following link and follow the instruction.</td>
+    </tr>
+                </table>
+            </td>
+            
+        </tr>
+        <tr>
+            <td style="text-align: center; padding:10px;">
+                <table style="font-size:14px; text-align:left;" cellpadding="5">
+                    <tr>
+                        <td>      </td>
+                    <td style="display: inline-block;padding: 10px !important;text-align: center;font-size: 14px !important;border-radius: 4px;color: #FFF;background: #5cb85c;"> <a href="{{ url('employee/resetpassword').'/'.$token.'/'.$email }}" style="text-decoration:none;color:#fff;"><span class="btn btn-success" style="">Reset Password</span></a> </td>
+                    <td>      </td>
+    </tr>
+                </table>
+            </td>
+            
+        </tr>
+        <tr>
+            <td style="text-align: center; padding:20px;">
+                <table style="font-size:14px; text-align:left;" cellpadding="5">
+                    <tr>
+            <td colspan = 3>This password reset link will expire in 10 minutes.</td>
+    </tr>
+                </table>
+            </td>
+            
+        </tr>
+        <tr>
+            <td style="background:#025f86; color:#fff; font-size:12px; text-align:center; padding:10px 0px;">
+                &copy; 2018 - <?=date('Y')?> Do My Insurance. All Rights Reserved.
+            </td>
+        </tr>
+    </table>
+
+</html>

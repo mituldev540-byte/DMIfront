@@ -1,0 +1,92 @@
+# ==========================================================
+# LARAVEL PRODUCTION SECURITY CONFIGURATION
+# Location: public_html/live/.htaccess
+# ==========================================================
+
+# BEGIN Laravel Internal File Protection
+
+<FilesMatch "^(artisan|phpunit\.xml|vite\.config\.js|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json)$">
+    Require all denied
+</FilesMatch>
+
+# END Laravel Internal File Protection
+
+
+# ==========================================================
+# DISABLE DIRECTORY LISTING
+# ==========================================================
+
+Options -Indexes -MultiViews
+
+
+# ==========================================================
+# SECURITY HEADERS
+# ==========================================================
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+
+# ==========================================================
+# HSTS
+# ==========================================================
+
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>
+
+
+# ==========================================================
+# CONTENT SECURITY POLICY - REPORT ONLY
+# ==========================================================
+
+<IfModule mod_headers.c>
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.datatables.net https://maps.googleapis.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://www.domyinsurance.com; connect-src 'self' https:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self';"
+</IfModule>
+
+
+# ==========================================================
+# LARAVEL URL REWRITING
+# ==========================================================
+
+<IfModule mod_rewrite.c>
+
+    RewriteEngine On
+
+    # Force HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{REQUEST_URI} !^/\.well-known/
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Preserve Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Remove trailing slash for non-directory URLs
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [R=301,L]
+
+    # Laravel Front Controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+
+</IfModule>
+
+
+# ==========================================================
+# END LARAVEL PRODUCTION SECURITY CONFIGURATION
+# ==========================================================
