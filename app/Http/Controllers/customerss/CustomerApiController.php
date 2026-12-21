@@ -32,6 +32,10 @@ use Illuminate\Support\Facades\Hash;
 
 use Illuminate\Support\Facades\Validator;
 
+use Illuminate\Support\Facades\RateLimiter;
+
+use Illuminate\Support\Str;
+
 
 
 class CustomerApiController extends Controller
@@ -212,41 +216,7 @@ class CustomerApiController extends Controller
 
                 ])) {
 
-
-
-                    DB::table('customers')
-
-                        ->where('id', $user->id)
-
-                        ->update([
-
-                            'login_count'      => 0,
-
-                            'first_time_login' => 0
-
-                        ]);
-
-
-
-                    $userdata = DB::table('customers')
-
-                                    ->where('id', $user->id)
-
-                                    ->first();
-
-
-
-                    return response()->json([
-
-                        'status'  => true,
-
-                        'message' => 'Login Successfully',
-
-                        'data'    => $userdata
-
-                    ]);
-
-
+                    return $this->sendMemberLoginOtp($user);
 
                 } else {
 
@@ -330,49 +300,7 @@ class CustomerApiController extends Controller
 
             ])) {
 
-
-
-                DB::table('customers')
-
-                    ->where('id', $user->id)
-
-                    ->update([
-
-                        'login_count' => 0
-
-                    ]);
-
-
-
-                $token = JWTAuth::fromUser(Customer::find($user->id));
-
-
-
-                $userdata = DB::table('customers')
-
-                                ->where('id', $user->id)
-
-                                ->first();
-
-
-
-                $is_popup = ($user->first_login == 1) ? '0' : '1';
-
-
-
-                return response()->json([
-
-                    'status'  => true,
-
-                    'message' => 'Login Successfully',
-
-                    'access_token' => $token,
-
-                    'is_popup'    => $is_popup,
-
-                    'data'    => $userdata
-
-                ]);
+                return $this->sendMemberLoginOtp($user);
 
 
 
@@ -438,7 +366,281 @@ class CustomerApiController extends Controller
 
     }
 
+    public function verifyLoginOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'otp' => 'required',
+            'login_token' => 'required',
+        ]);
 
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $user = DB::table('customers')->where('email', $request->email)->first();
+
+        $tokenError = $this->validateMemberLoginToken($user, $request->login_token);
+        if ($tokenError) {
+            return $tokenError;
+        }
+
+        if ((int) $user->login_otp_attempts >= $this->memberLoginOtpMaxAttempts()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Maximum OTP attempts reached. Please resend OTP.',
+                'remaining_attempts' => 0,
+                'max_attempts' => $this->memberLoginOtpMaxAttempts(),
+            ], 429);
+        }
+
+        if (empty($user->login_otp) || empty($user->login_otp_expires_at) || Carbon::parse($user->login_otp_expires_at)->isPast()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'OTP expired. Please resend OTP.',
+                'otp_expired' => true,
+                'remaining_attempts' => max(0, $this->memberLoginOtpMaxAttempts() - (int) $user->login_otp_attempts),
+            ], 400);
+        }
+
+        if (!Hash::check((string) $request->otp, $user->login_otp)) {
+            $attempts = (int) $user->login_otp_attempts + 1;
+            $remaining = max(0, $this->memberLoginOtpMaxAttempts() - $attempts);
+
+            $update = ['login_otp_attempts' => $attempts];
+            if ($remaining === 0) {
+                $update['login_otp'] = null;
+            }
+
+            DB::table('customers')->where('id', $user->id)->update($update);
+
+            if ($remaining === 0) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Maximum OTP attempts reached. Please resend OTP.',
+                    'remaining_attempts' => 0,
+                    'max_attempts' => $this->memberLoginOtpMaxAttempts(),
+                ], 429);
+            }
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid OTP.',
+                'remaining_attempts' => $remaining,
+                'max_attempts' => $this->memberLoginOtpMaxAttempts(),
+            ], 401);
+        }
+
+        return $this->completeMemberLogin($user);
+    }
+
+    public function resendLoginOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'login_token' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $user = DB::table('customers')->where('email', $request->email)->first();
+
+        $tokenError = $this->validateMemberLoginToken($user, $request->login_token);
+        if ($tokenError) {
+            return $tokenError;
+        }
+
+        $resendAfter = $this->memberLoginOtpResendAfter($user);
+        if ($resendAfter > 0) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please wait ' . $resendAfter . ' seconds before resending OTP.',
+                'resend_after' => $resendAfter,
+                'otp_expires_in' => $this->memberLoginOtpExpiresIn($user),
+            ], 429);
+        }
+
+        return $this->sendMemberLoginOtp($user, $request->login_token);
+    }
+
+    private function sendMemberLoginOtp($user, $existingLoginToken = null)
+    {
+        $otp = (string) random_int(100000, 999999);
+        $loginToken = $existingLoginToken ?: Str::random(64);
+        $now = Carbon::now();
+
+        try {
+            Mail::send('emails.member-login-otp', [
+                'otp' => $otp,
+                'expiresInMinutes' => $this->memberLoginOtpExpireMinutes(),
+            ], function ($message) use ($user) {
+                $message->to($user->email)
+                    ->subject('Member Login OTP');
+            });
+        } catch (\Throwable $e) {
+            \Log::error('Member login OTP email failed', [
+                'customer_id' => $user->id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to send OTP email. Please try again.',
+            ], 500);
+        }
+
+        DB::table('customers')->where('id', $user->id)->update([
+            'login_otp' => Hash::make($otp),
+            'login_otp_expires_at' => $now->copy()->addMinutes($this->memberLoginOtpExpireMinutes()),
+            'login_otp_sent_at' => $now,
+            'login_otp_attempts' => 0,
+            'login_token' => Hash::make($loginToken),
+            'login_token_expires_at' => $now->copy()->addMinutes($this->memberLoginTokenExpireMinutes()),
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'otp_required' => true,
+            'message' => 'OTP sent to your email.',
+            'email' => $user->email,
+            'login_token' => $loginToken,
+            'otp_expires_in' => $this->memberLoginOtpExpireMinutes() * 60,
+            'resend_after' => $this->memberLoginOtpResendSeconds(),
+            'max_attempts' => $this->memberLoginOtpMaxAttempts(),
+            'remaining_attempts' => $this->memberLoginOtpMaxAttempts(),
+        ]);
+    }
+
+    private function completeMemberLogin($user)
+    {
+        $isFirstTimeLogin = ((string) $user->first_time_login === '1');
+
+        $clearOtp = [
+            'login_count' => 0,
+            'login_otp' => null,
+            'login_otp_expires_at' => null,
+            'login_otp_sent_at' => null,
+            'login_otp_attempts' => 0,
+            'login_token' => null,
+            'login_token_expires_at' => null,
+        ];
+
+        if ($isFirstTimeLogin) {
+            $clearOtp['first_time_login'] = 0;
+        }
+
+        DB::table('customers')->where('id', $user->id)->update($clearOtp);
+
+        $userdata = $this->memberLoginUserData($user->id);
+
+        if ($isFirstTimeLogin) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Login Successfully',
+                'data' => $userdata,
+            ]);
+        }
+
+        $token = JWTAuth::fromUser(Customer::find($user->id));
+        $is_popup = ($user->first_login == 1) ? '0' : '1';
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Login Successfully',
+            'access_token' => $token,
+            'is_popup' => $is_popup,
+            'data' => $userdata,
+        ]);
+    }
+
+    private function validateMemberLoginToken($user, $loginToken)
+    {
+        if (empty($user) || empty($user->login_token) || empty($user->login_token_expires_at)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Login session expired. Please login again.',
+            ], 401);
+        }
+
+        if (Carbon::parse($user->login_token_expires_at)->isPast() || !Hash::check((string) $loginToken, $user->login_token)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Login session expired. Please login again.',
+            ], 401);
+        }
+
+        return null;
+    }
+
+    private function memberLoginUserData($userId)
+    {
+        $userdata = DB::table('customers')->where('id', $userId)->first();
+
+        if ($userdata) {
+            unset(
+                $userdata->login_otp,
+                $userdata->login_otp_expires_at,
+                $userdata->login_otp_sent_at,
+                $userdata->login_otp_attempts,
+                $userdata->login_token,
+                $userdata->login_token_expires_at
+            );
+        }
+
+        return $userdata;
+    }
+
+    private function memberLoginOtpExpiresIn($user)
+    {
+        if (empty($user->login_otp_expires_at)) {
+            return 0;
+        }
+
+        return max(0, (int) ceil(Carbon::now()->diffInSeconds(Carbon::parse($user->login_otp_expires_at), false)));
+    }
+
+    private function memberLoginOtpResendAfter($user)
+    {
+        if (empty($user->login_otp_sent_at)) {
+            return 0;
+        }
+
+        $availableAt = Carbon::parse($user->login_otp_sent_at)->addSeconds($this->memberLoginOtpResendSeconds());
+
+        if (Carbon::now()->gte($availableAt)) {
+            return 0;
+        }
+
+        return max(1, (int) ceil(Carbon::now()->diffInSeconds($availableAt)));
+    }
+
+    private function memberLoginOtpExpireMinutes()
+    {
+        return 5;
+    }
+
+    private function memberLoginOtpResendSeconds()
+    {
+        return 60;
+    }
+
+    private function memberLoginOtpMaxAttempts()
+    {
+        return 5;
+    }
+
+    private function memberLoginTokenExpireMinutes()
+    {
+        return 10;
+    }
 
 public function logout(Request $request)
 
@@ -1272,38 +1474,391 @@ public function getdashboardcount(Request $request)
 
 
 
+        // ================= REMINDER / NOTIFICATION / WARNING & POLICY RENEWAL =================
+
+        $todayStr = date('m/d/Y');
+        $todayYmd = date('Y-m-d');
+        $date10DaysYmd = date('Y-m-d', strtotime('+10 days'));
+        $date30DaysYmd = date('Y-m-d', strtotime('+30 days'));
+
+        $formatPolicyRenewal = function ($records, $memberIdColumn = 'member_id') {
+            $items = [];
+            foreach ($records as $record) {
+                $memberId = $record->{$memberIdColumn} ?? null;
+                $member = $memberId
+                    ? DB::table('customers')->select('filename', 'company_name', 'fname', 'lname')->where('id', $memberId)->first()
+                    : null;
+                $product = isset($record->ins_id)
+                    ? DB::table('cust_commricial_ind')->where('id', $record->ins_id)->value('ind_name')
+                    : '';
+
+                $memberName = '';
+                if ($member) {
+                    $memberName = !empty($member->company_name)
+                        ? $member->company_name
+                        : trim(($member->fname ?? '') . ' ' . ($member->lname ?? ''));
+                }
+
+                $items[] = [
+                    'id' => $record->id ?? null,
+                    'member_id' => $memberId,
+                    'member_no' => $member->filename ?? '',
+                    'member_name' => $memberName,
+                    'product' => $product ?? '',
+                    'expire_date' => $record->date ?? '',
+                ];
+            }
+            return $items;
+        };
+
+        $reminderPolicyRenewals = [];
+        try {
+            $reminderRecords = DB::table('reminder_productrenewal')
+                ->whereBetween(
+                    DB::raw('STR_TO_DATE(date, "%m/%d/%Y")'),
+                    [$todayYmd, $date30DaysYmd]
+                )
+                ->get();
+            $reminderPolicyRenewals = $formatPolicyRenewal($reminderRecords, 'member_id');
+        } catch (\Throwable $e) {
+            $reminderPolicyRenewals = [];
+        }
+
+        $notificationPolicyRenewals = [];
+        try {
+            $notificationRecords = DB::table('notification_productrenewal')
+                ->whereBetween(
+                    DB::raw('STR_TO_DATE(date, "%m/%d/%Y")'),
+                    [$todayYmd, $date10DaysYmd]
+                )
+                ->get();
+            $notificationPolicyRenewals = $formatPolicyRenewal($notificationRecords, 'member_id');
+        } catch (\Throwable $e) {
+            $notificationPolicyRenewals = [];
+        }
+
+        $warningPolicyRenewals = [];
+        try {
+            $warningRecords = DB::table('warning_productrenewal')
+                ->where('mem_id', $userId)
+                ->get();
+
+            $renew = DB::table('corporation_renew_records')->get();
+            $existingYears = [];
+            foreach ($renew as $formation) {
+                $years = explode(',', (string) ($formation->renew_year ?? ''));
+                foreach ($years as $year) {
+                    $trimmed = trim($year);
+                    if ($trimmed !== '') {
+                        $existingYears[] = $trimmed;
+                    }
+                }
+            }
+
+            $filteredWarningRecords = $warningRecords->filter(function ($record) use ($existingYears) {
+                $year = (int) date('Y', strtotime((string) ($record->date ?? '')));
+                return !in_array((string) $year, $existingYears, true);
+            });
+
+            $warningPolicyRenewals = $formatPolicyRenewal($filteredWarningRecords, 'mem_id');
+        } catch (\Throwable $e) {
+            $warningPolicyRenewals = [];
+        }
+
+        // ================= WEB-MATCHED REMINDER / NOTIFICATION / WARNING SECTIONS =================
+
+        $calcDaysSlash = function ($resetDate) {
+            $parts = explode('/', (string) $resetDate);
+            $month = $parts[0] ?? '01';
+            $day = $parts[1] ?? '01';
+            $year = $parts[2] ?? '1970';
+            $yourDate = strtotime($day . '-' . $month . '-' . $year);
+            return (int) round(($yourDate - time()) / (60 * 60 * 24));
+        };
+
+        $calcDaysDash = function ($resetDate) {
+            $parts = explode('-', (string) $resetDate);
+            $year = $parts[0] ?? '1970';
+            $month = $parts[1] ?? '01';
+            $day = $parts[2] ?? '01';
+            $yourDate = strtotime($day . '-' . $month . '-' . $year);
+            return (int) round(($yourDate - time()) / (60 * 60 * 24));
+        };
+
+        $adminProfileWarning = [];
+        try {
+            $userResetDate = $getdat->reset_date ?? null;
+            $notify = empty($userResetDate)
+                ? $calcDaysSlash(date('m-d-Y', strtotime('+90 days')))
+                : $calcDaysSlash($userResetDate);
+            if ($notify <= 2) {
+                $adminProfileWarning[] = [
+                    'code' => 'Admin',
+                    'name' => trim(($getdat->first_name ?? $getdat->fname ?? '') . ' ' . ($getdat->mid_name ?? $getdat->mname ?? '') . ' ' . ($getdat->last_name ?? $getdat->lname ?? '')),
+                    'regarding' => 'Admin Login Password Reset',
+                    'date' => (string) ($userResetDate ?? ''),
+                ];
+            }
+        } catch (\Throwable $e) {
+            $adminProfileWarning = [];
+        }
+
+        $empLoginWarning = [];
+        $empLoginNotification = [];
+        $empLoginReminder = [];
+        try {
+            $employees = DB::table('employees')->get();
+            foreach ($employees as $employee) {
+                $notify = empty($employee->resetdate)
+                    ? $calcDaysDash(date('m-d-Y', strtotime('+90 days')))
+                    : $calcDaysDash($employee->resetdate);
+                $row = [
+                    'code' => (string) ($employee->employee_id ?? ''),
+                    'name' => trim(($employee->fname ?? '') . ' ' . ($employee->mname ?? '') . ' ' . ($employee->lname ?? '')),
+                    'regarding' => 'EE / User Login Password Reset',
+                    'date' => (string) ($employee->resetdate ?? ''),
+                ];
+                if ($notify <= 2) {
+                    $empLoginWarning[] = $row;
+                } elseif ($notify <= 10) {
+                    $empLoginNotification[] = $row;
+                } elseif ($notify <= 30) {
+                    $empLoginReminder[] = $row;
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        $empReviewNotification = [];
+        $empReviewReminder = [];
+        try {
+            $empReviews = DB::table('employee_review')->get();
+            foreach ($empReviews as $emp) {
+                $empData = DB::table('employees')->where('id', $emp->employee_id)->first();
+                if (!$empData) {
+                    continue;
+                }
+                $notify = empty($emp->next_rev_date)
+                    ? $calcDaysDash(date('m-d-Y', strtotime('+90 days')))
+                    : $calcDaysDash($emp->next_rev_date);
+                $row = [
+                    'code' => (string) ($empData->employee_id ?? ''),
+                    'name' => trim(($empData->fname ?? '') . ' ' . ($empData->mname ?? '') . ' ' . ($empData->lname ?? '')),
+                    'regarding' => 'EE Review Info',
+                    'date' => (string) ($emp->next_rev_date ?? ''),
+                ];
+                if ($notify <= 2) {
+                    // not included in web warning count
+                } elseif ($notify <= 10) {
+                    $empReviewNotification[] = $row;
+                } elseif ($notify <= 30) {
+                    $empReviewReminder[] = $row;
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        $clientLoginNotification = [];
+        try {
+            $customerAdmins = DB::table('customers')->where('id', $userId)->where('status', '1')->get();
+            foreach ($customerAdmins as $cust) {
+                $notify = empty($cust->resetdate)
+                    ? $calcDaysSlash(date('m-d-Y', strtotime('+90 days')))
+                    : $calcDaysDash($cust->resetdate);
+                if ($notify > 2 && $notify <= 10) {
+                    $clientLoginNotification[] = [
+                        'code' => (string) ($cust->filename ?? ''),
+                        'name' => trim(($cust->fname ?? '') . ' ' . ($cust->mname ?? '') . ' ' . ($cust->lname ?? '')),
+                        'regarding' => 'Customer Login Password Reset',
+                        'date' => (string) ($cust->resetdate ?? ''),
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        $agentLoginWarning = [];
+        $agentLoginNotification = [];
+        try {
+            $agentAdmins = DB::table('agents')->where('status', '1')->get();
+            foreach ($agentAdmins as $ag) {
+                $notify = empty($ag->resetdate)
+                    ? $calcDaysSlash(date('m-d-Y', strtotime('+90 days')))
+                    : $calcDaysDash($ag->resetdate);
+                $agName = ($ag->usertype ?? '') === 'Agency'
+                    ? (string) ($ag->company_name ?? '')
+                    : trim(($ag->fname ?? '') . ' ' . ($ag->mname ?? '') . ' ' . ($ag->lname ?? ''));
+                $row = [
+                    'code' => (string) ($ag->agent_id ?? ''),
+                    'name' => $agName,
+                    'regarding' => 'Agent / Broker Login Password Reset',
+                    'date' => (string) ($ag->resetdate ?? ''),
+                ];
+                if ($notify <= 2) {
+                    $agentLoginWarning[] = $row;
+                } elseif ($notify <= 10) {
+                    $agentLoginNotification[] = $row;
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        $eoWarning = [];
+        $eoNotification = [];
+        $eoReminder = [];
+        try {
+            $eoList = DB::table('e_and_o_ins')->get();
+            $todayDt = new \DateTime(date('m/d/Y'));
+            foreach ($eoList as $ins) {
+                $expiryDt = \DateTime::createFromFormat('m/d/Y', (string) ($ins->policy_end_date ?? ''));
+                if (!$expiryDt) {
+                    continue;
+                }
+                $isPast = $expiryDt < $todayDt;
+                $diffDays = $todayDt->diff($expiryDt)->days;
+                $row = [
+                    'code' => (string) ($ins->policy_no ?? $ins->id ?? ''),
+                    'name' => (string) ($ins->ins_company_name ?? $ins->company_name ?? 'E & O Insurance'),
+                    'regarding' => 'E & O Insurance',
+                    'date' => (string) ($ins->policy_end_date ?? ''),
+                ];
+                if ($isPast || $diffDays <= 2) {
+                    $eoWarning[] = $row;
+                } elseif ($diffDays > 2 && $diffDays <= 10) {
+                    $eoNotification[] = $row;
+                } elseif ($diffDays > 10 && $diffDays <= 30) {
+                    $eoReminder[] = $row;
+                }
+            }
+        } catch (\Throwable $e) {
+            // ignore
+        }
+
+        $formatPolicySectionItems = function ($list) {
+            return array_map(function ($item) {
+                return [
+                    'code' => (string) ($item['member_no'] ?? ''),
+                    'name' => (string) ($item['member_name'] ?? ''),
+                    'regarding' => (string) ($item['product'] ?? 'Policy Renewal'),
+                    'date' => (string) ($item['expire_date'] ?? ''),
+                ];
+            }, $list);
+        };
+
+        $buildSections = function ($rawSections) {
+            $sections = [];
+            foreach ($rawSections as $sec) {
+                if (!empty($sec['items'])) {
+                    $sections[] = [
+                        'title' => $sec['title'],
+                        'count' => count($sec['items']),
+                        'items' => $sec['items'],
+                    ];
+                }
+            }
+            return $sections;
+        };
+
+        $reminderSections = $buildSections([
+            ['title' => 'EE / User Login Password Reset', 'items' => $empLoginReminder],
+            ['title' => 'EE Review Info', 'items' => $empReviewReminder],
+            ['title' => 'E & O Insurance', 'items' => $eoReminder],
+        ]);
+        $totalReminderCount = count($empLoginReminder) + count($empReviewReminder) + count($eoReminder);
+
+        $notificationSections = $buildSections([
+            ['title' => 'Agent / Broker Login Password Reset', 'items' => $agentLoginNotification],
+            ['title' => 'Customer Login Password Reset', 'items' => $clientLoginNotification],
+            ['title' => 'EE / User Login Password Reset', 'items' => $empLoginNotification],
+            ['title' => 'EE Review Info', 'items' => $empReviewNotification],
+            ['title' => 'Policy Renewal', 'items' => $formatPolicySectionItems($notificationPolicyRenewals)],
+            ['title' => 'E & O Insurance', 'items' => $eoNotification],
+        ]);
+        $totalNotificationCount = count($agentLoginNotification) + count($clientLoginNotification) + count($empLoginNotification) + count($empReviewNotification) + count($notificationPolicyRenewals) + count($eoNotification);
+
+        $warningSections = $buildSections([
+            ['title' => 'Admin Login Password Reset', 'items' => $adminProfileWarning],
+            ['title' => 'EE / User Login Password Reset', 'items' => $empLoginWarning],
+            ['title' => 'Agent / Broker Login Password Reset', 'items' => $agentLoginWarning],
+            ['title' => 'Policy Renewal', 'items' => $formatPolicySectionItems($warningPolicyRenewals)],
+            ['title' => 'E & O Insurance', 'items' => $eoWarning],
+        ]);
+        $totalWarningCount = count($adminProfileWarning) + count($empLoginWarning) + count($agentLoginWarning) + count($warningPolicyRenewals) + count($eoWarning);
+
+        $alerts = [
+            'reminder' => [
+                'title' => 'Reminder',
+                'subtitle' => '30 Days',
+                'count' => $totalReminderCount,
+                'sections' => $reminderSections,
+                'policy_renewal' => $reminderPolicyRenewals,
+            ],
+            'notification' => [
+                'title' => 'Notification',
+                'subtitle' => '10 Days',
+                'count' => $totalNotificationCount,
+                'sections' => $notificationSections,
+                'policy_renewal' => $notificationPolicyRenewals,
+            ],
+            'warning' => [
+                'title' => 'Warning',
+                'subtitle' => '2 Days',
+                'count' => $totalWarningCount,
+                'sections' => $warningSections,
+                'policy_renewal' => $warningPolicyRenewals,
+            ],
+        ];
+
+        $policy_renewal = [
+            'total_count' => count($reminderPolicyRenewals) + count($notificationPolicyRenewals) + count($warningPolicyRenewals),
+            'reminder' => $reminderPolicyRenewals,
+            'notification' => $notificationPolicyRenewals,
+            'warning' => $warningPolicyRenewals,
+        ];
+
+        // ================= TO-DO LIST =================
+
+        $todo_list = [];
+        try {
+            $tasks = DB::table('tasks')
+                ->where('whone', 'Member')
+                ->where('insurance_company', $userId)
+                ->orderBy('id', 'desc')
+                ->limit(10)
+                ->get();
+
+            foreach ($tasks as $task) {
+                $todo_list[] = [
+                    'id' => $task->id,
+                    'title' => $task->title ?? '',
+                    'description' => strip_tags((string) ($task->content ?? '')),
+                    'due_date' => $task->duedate ?? '',
+                    'priority' => $task->priority ?? '',
+                    'status' => $task->work_status ?? '',
+                ];
+            }
+        } catch (\Throwable $e) {
+            $todo_list = [];
+        }
+
         // ================= FINAL RESPONSE =================
 
-
-
         return response()->json([
-
-
-
             'status' => true,
-
-
-
             'message' => 'Data fetched successfully.',
-
-
-
             'data' => [
-
-
-
+                'today_date' => $todayStr,
+                'today_day' => date('l'),
                 'header' => $header,
-
-
-
-                'insurance_policy_report' => $insurance_policy_report
-
-
-
+                'alerts' => $alerts,
+                'todo_list' => $todo_list,
+                'insurance_policy_report' => $insurance_policy_report,
+                'policy_renewal' => $policy_renewal,
             ]
-
-
-
         ]);
 
 
@@ -1352,35 +1907,35 @@ public function countrywisestate(Request $request)
 
 {
 
-    try{
+    $validator = Validator::make($request->all(), [
 
-    $token = JWTAuth::getToken();
+        'country' => 'required',
 
-    $apy = JWTAuth::getPayload($token)->toArray();
-
-    $userId = $apy['sub'];
+    ]);
 
 
 
-    $getdat = Customer::where('id', $userId)->first();   
-
-
-
-    if (!$getdat) {
+    if ($validator->fails()) {
 
         return response()->json([
 
             'status' => false,
 
-            'message' => 'Customer not found'
+            'message' => $validator->errors()->first(),
 
-        ]);
+        ], 422);
 
     }
 
 
 
-    $allstate=DB::table('statemaster')->where('countrycode',$request->country)->select('id','code','countrycode')->get();
+    $allstate = DB::table('statemaster')
+
+        ->where('countrycode', $request->country)
+
+        ->select('id', 'code', 'countrycode')
+
+        ->get();
 
 
 
@@ -1393,22 +1948,6 @@ public function countrywisestate(Request $request)
         'data' => $allstate
 
     ]);
-
-     } catch (TokenExpiredException $e) {
-
- 
-
-             return response()->json([
-
-                 'status' => false,
-
-                 'message' => 'Token expired'
-
-             ], 401);
-
- 
-
-         }
 
 }
 
@@ -12073,6 +12612,530 @@ public function profileproductinsuracelist(Request $request)
     }
 
 }
+
+    public function signupCheckEmail(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $email = strtolower(trim($request->email));
+        $customer = $this->findSignupCustomerByEmail($email);
+
+        if ($this->isCompletedSignupCustomer($customer)) {
+            return response()->json([
+                'status' => true,
+                'available' => false,
+                'pending' => false,
+                'message' => 'This email already in used',
+            ]);
+        }
+
+        return response()->json([
+            'status' => true,
+            'available' => true,
+            'pending' => !empty($customer),
+            'customer_id' => $customer->id ?? null,
+            'message' => 'Email is available.',
+        ]);
+    }
+
+    public function signupGetCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'businesstype' => 'required|in:Personal,Business',
+            'nametype' => 'required',
+            'fname' => 'required|string',
+            'lname' => 'required|string',
+            'cont_address' => 'required|string',
+            'country' => 'required|string',
+            'cont_city' => 'required|string',
+            'cont_state' => 'required|string',
+            'cont_zip' => 'required|string',
+            'cont_telephone_number1' => 'required|string',
+            'cont_telephone_type1' => 'required|string',
+            'email' => 'required|email',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        if ($request->businesstype === 'Business') {
+            if (trim((string) $request->company_name) === '' || trim((string) $request->business_name) === '') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Company Name and Business Name are required.',
+                ], 422);
+            }
+        }
+
+        if ($request->cont_telephone_type1 === 'Office' && trim((string) $request->cont_telephone_ext1) === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Telephone 1 extension is required for Office type.',
+            ], 422);
+        }
+
+        $email = strtolower(trim($request->email));
+        $customer = $this->findSignupCustomerByEmail($email);
+
+        if ($this->isCompletedSignupCustomer($customer)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This email already in used',
+            ], 409);
+        }
+
+        $key = 'memservice-otp:' . hash('sha256', $email);
+        $maxAttempts = 5;
+        $decaySeconds = 3600;
+
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($key);
+            return response()->json([
+                'status' => false,
+                'message' => 'Maximum 5 OTP requests allowed. Please try again after '
+                    . ceil($seconds / 60) . ' minutes.',
+            ], 429);
+        }
+
+        try {
+            $code = '';
+            $permittedChars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*';
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $permittedChars[random_int(0, strlen($permittedChars) - 1)];
+            }
+
+            $customerData = [
+                'businesstype' => $request->businesstype,
+                'company_name' => $request->company_name,
+                'business_name' => $request->business_name,
+                'typename' => $request->nametype,
+                'fname' => $request->fname,
+                'mname' => $request->mname,
+                'lname' => $request->lname,
+                'address' => $request->cont_address,
+                'country' => $request->country,
+                'city' => $request->cont_city,
+                'state' => $request->cont_state,
+                'zip' => $request->cont_zip,
+                'telephone1' => $request->cont_telephone_number1,
+                'telephone1type' => $request->cont_telephone_type1,
+                'telephone1ext' => $request->cont_telephone_ext1,
+                'telephone2' => $request->cont_telephone_number2,
+                'telephone2type' => $request->cont_telephone_type2,
+                'telephone2ext' => $request->cont_telephone_ext2,
+                'email' => $email,
+                'user_name' => $email,
+                'verfi_code' => $code,
+                'status' => 3,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+
+            if ($customer) {
+                DB::table('customers')->where('id', $customer->id)->update($customerData);
+                $customerId = $customer->id;
+            } else {
+                $customerData['created_at'] = date('Y-m-d H:i:s');
+                $customerId = DB::table('customers')->insertGetId($customerData);
+            }
+
+            $fname = trim($request->fname . ' ' . $request->lname);
+            $html = '
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            </head>
+            <body style="margin:0;padding:20px;font-family:Arial,Helvetica,sans-serif;color:#222;">
+                <table role="presentation" cellpadding="0" cellspacing="0"
+                       style="width:100%;max-width:800px;border:1px solid #ccc;margin:0 auto;">
+                    <tr>
+                        <td style="background:#29abe2;color:#fff;padding:10px;text-align:center;font-size:20px;font-weight:bold;">
+                            Do My Insurance Email Verification
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:15px;">
+                            <table role="presentation" cellpadding="5" cellspacing="0"
+                                   style="width:100%;font-size:14px;text-align:left;">
+                                <tr>
+                                    <td>Name</td>
+                                    <td>:</td>
+                                    <td>' . e($fname) . '</td>
+                                </tr>
+                                <tr>
+                                    <td>Email</td>
+                                    <td>:</td>
+                                    <td>' . e($email) . '</td>
+                                </tr>
+                                <tr>
+                                    <td>Verification Code</td>
+                                    <td>:</td>
+                                    <td>' . e($code) . '</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background:#025f86;color:#fff;font-size:12px;text-align:center;padding:10px;">
+                            &copy; 2026 Do My Insurance. All Rights Reserved.
+                        </td>
+                    </tr>
+                </table>
+            </body>
+            </html>';
+
+            try {
+                Mail::html($html, function ($message) use ($email) {
+                    $message->to($email)
+                        ->from(config('mail.from.address'), config('mail.from.name'))
+                        ->subject('DMI Code Verification');
+                });
+            } catch (\Throwable $mailError) {
+                \Log::error('signupGetCode email failed', [
+                    'email' => $email,
+                    'message' => $mailError->getMessage(),
+                ]);
+
+                if (!config('app.debug')) {
+                    throw $mailError;
+                }
+
+                \Log::info('signupGetCode local verification code', [
+                    'email' => $email,
+                    'code' => $code,
+                ]);
+            }
+
+            RateLimiter::hit($key, $decaySeconds);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Verification code sent successfully. Please check your email.',
+                'customer_id' => $customerId,
+                'email' => $email,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('signupGetCode failed', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to process your request. Please try again.',
+            ], 500);
+        }
+    }
+
+    public function signupVerifyCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'code' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $email = strtolower(trim($request->email));
+        $code = trim((string) $request->code);
+        $customer = $this->findSignupCustomerByEmail($email);
+
+        if (!$customer) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please click Get Code first.',
+            ], 404);
+        }
+
+        if ($this->isCompletedSignupCustomer($customer)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This email already in used',
+            ], 409);
+        }
+
+        if (trim((string) $customer->verfi_code) === '' || trim((string) $customer->verfi_code) !== $code) {
+            return response()->json([
+                'status' => false,
+                'verified' => false,
+                'message' => 'Invalid verification code. Please check your email and try again.',
+            ], 422);
+        }
+
+        return response()->json([
+            'status' => true,
+            'verified' => true,
+            'customer_id' => $customer->id,
+            'email' => $email,
+            'message' => 'Verification code verified successfully.',
+        ]);
+    }
+
+    public function signupRegister(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'customer_id' => 'required',
+            'code' => 'required|string',
+            'businesstype' => 'required|in:Personal,Business',
+            'fname' => 'required|string',
+            'lname' => 'required|string',
+            'cont_address' => 'required|string',
+            'country' => 'required|string',
+            'cont_city' => 'required|string',
+            'cont_state' => 'required|string',
+            'cont_zip' => 'required|string',
+            'cont_telephone_number1' => 'required|string',
+            'email' => 'required|email',
+            'password' => 'required|string',
+            'cpassword' => 'required|string',
+            'term' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        if (!in_array((string) $request->term, ['1', 'true', 'on'], true) && $request->term !== true && $request->term !== 1) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please agree to the Terms and Conditions.',
+            ], 422);
+        }
+
+        $password = (string) $request->password;
+        $confirmPassword = (string) $request->cpassword;
+
+        if ($password !== $confirmPassword) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Password and Confirm Password must be same.',
+            ], 422);
+        }
+
+        if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[$@$!%*?&])[A-Za-z\d$@$!%*?&]{8,}$/', $password)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character.',
+            ], 422);
+        }
+
+        if ($request->businesstype === 'Business') {
+            if (trim((string) $request->company_name) === '' || trim((string) $request->business_name) === '') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Company Name and Business Name are required.',
+                ], 422);
+            }
+        }
+
+        try {
+            $email = strtolower(trim($request->email));
+            $customer = DB::table('customers')->where('id', $request->customer_id)->first();
+
+            if (!$customer) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Signup session not found. Please click Get Code again.',
+                ], 404);
+            }
+
+            if (strtolower(trim((string) $customer->email)) !== $email) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Email does not match the verified signup record.',
+                ], 422);
+            }
+
+            if ($this->isCompletedSignupCustomer($customer)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This email already in used',
+                ], 409);
+            }
+
+            if (trim((string) $customer->verfi_code) === '' || trim((string) $customer->verfi_code) !== trim((string) $request->code)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Please verify the email code before creating your account.',
+                ], 422);
+            }
+
+            $cusId = $this->generateSignupMemberId(
+                $request->businesstype,
+                $request->country,
+                $request->cont_state
+            );
+
+            $fname = trim($request->fname . ' ' . $request->mname . ' ' . $request->lname);
+
+            DB::table('customers')->where('id', $customer->id)->update([
+                'filename' => $cusId,
+                'position' => $request->position,
+                'company_name' => $request->company_name,
+                'business_name' => $request->business_name,
+                'businesstype' => $request->businesstype,
+                'typename' => $request->nametype,
+                'fname' => $request->fname,
+                'mname' => $request->mname,
+                'lname' => $request->lname,
+                'frontend_login' => 1,
+                'new_member' => 1,
+                'adminstatus' => 0,
+                'address' => $request->cont_address,
+                'country' => $request->country,
+                'state' => $request->cont_state,
+                'city' => $request->cont_city,
+                'zip' => $request->cont_zip,
+                'telephone1' => $request->cont_telephone_number1,
+                'telephone1type' => $request->cont_telephone_type1,
+                'telephone1ext' => $request->cont_telephone_ext1,
+                'telephone2' => $request->cont_telephone_number2,
+                'telephone2type' => $request->cont_telephone_type2,
+                'telephone2ext' => $request->cont_telephone_ext2,
+                'fax' => $request->fax,
+                'email' => $email,
+                'user_name' => $email,
+                'question1' => $request->question1,
+                'question2' => $request->question2,
+                'question3' => $request->question3,
+                'answer1' => $request->answer1,
+                'answer2' => $request->answer2,
+                'answer3' => $request->answer3,
+                'verfi_code' => '',
+                'status' => 3,
+                'password' => Hash::make($password),
+                'newpassword' => $password,
+                'resetdays' => $request->resetdays,
+                'resetdate' => $request->resetdate,
+                'startdate' => date('d-m-Y'),
+                'first_time_login' => 0,
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            try {
+                $html = '
+                <html>
+                <body style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;">
+                    <table style="width:800px;margin-top:30px;border:1px solid #ccc;font-family:Arial,Helvetica,sans-serif;" align="center">
+                        <tr>
+                            <td style="background:#29abe2;color:#ffffff;padding:5px;text-align:center;font-size:20px;font-weight:bold;">DMI Member</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <table style="font-size:14px;text-align:left;width:100%;" cellpadding="5">
+                                    <tr><td style="width:40%;padding:7px 10px;">Member ID</td><td>:</td><td>' . e($cusId) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Member Name</td><td>:</td><td>' . e($fname) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Member Email</td><td>:</td><td>' . e($email) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Password</td><td>:</td><td>' . e($password) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Link</td><td>:</td><td><a href="http://domyinsurance.com/customer/login">Click Here</a></td></tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="background:#025f86;color:#fff;font-size:12px;text-align:center;padding:10px 0;">&copy; 2026 Do My Insurance. All Rights Reserved.</td>
+                        </tr>
+                    </table>
+                </body>
+                </html>';
+
+                Mail::html($html, function ($message) use ($email) {
+                    $message->to($email)
+                        ->from(config('mail.from.address'), config('mail.from.name'))
+                        ->subject('Member Registration');
+                });
+            } catch (\Throwable $mailError) {
+                \Log::error('signupRegister email failed', [
+                    'customer_id' => $customer->id,
+                    'message' => $mailError->getMessage(),
+                ]);
+            }
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Member Registered Successfully',
+                'member_id' => $cusId,
+                'customer_id' => $customer->id,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('signupRegister failed', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to register member. Please try again.',
+            ], 500);
+        }
+    }
+
+    private function findSignupCustomerByEmail($email)
+    {
+        return DB::table('customers')
+            ->whereRaw('LOWER(email) = ?', [strtolower(trim($email))])
+            ->orderBy('id', 'desc')
+            ->first();
+    }
+
+    private function isCompletedSignupCustomer($customer)
+    {
+        if (!$customer) {
+            return false;
+        }
+
+        $status = (string) $customer->status;
+        $hasPassword = !empty($customer->password);
+        $hasFilename = !empty($customer->filename);
+
+        if ($status === '1') {
+            return true;
+        }
+
+        return $hasPassword && $hasFilename;
+    }
+
+    private function generateSignupMemberId($businesstype, $country, $state)
+    {
+        $last = DB::table('customers')
+            ->where('businesstype', $businesstype)
+            ->whereNotNull('filename')
+            ->where('filename', '!=', '')
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $isPersonal = strcasecmp((string) $businesstype, 'Personal') === 0;
+        if ($last && !empty($last->filename) && strlen($last->filename) > 9) {
+            $next = intval(substr($last->filename, 9)) + 1;
+            $suffix = str_pad((string) $next, $isPersonal ? 4 : 5, '0', STR_PAD_LEFT);
+        } else {
+            $suffix = $isPersonal ? '0001' : '00001';
+        }
+
+        $prefix = $isPersonal ? 'P' : 'B';
+        return $prefix . '-' . $country . '-' . $state . '-' . $suffix;
+    }
 
 }
 
