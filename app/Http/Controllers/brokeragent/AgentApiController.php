@@ -44,6 +44,10 @@ use Illuminate\Support\Facades\Hash;
 
 use Illuminate\Support\Facades\Validator;
 
+use Illuminate\Support\Facades\RateLimiter;
+
+use Illuminate\Support\Str;
+
 
 
 class AgentApiController extends Controller
@@ -224,41 +228,7 @@ class AgentApiController extends Controller
 
                 ])) {
 
-
-
-                    DB::table('agents')
-
-                        ->where('id', $user->id)
-
-                        ->update([
-
-                            'login_count'      => 0,
-
-                            'first_time_login' => 0
-
-                        ]);
-
-
-
-                    $userdata = DB::table('agents')
-
-                                    ->where('id', $user->id)
-
-                                    ->first();
-
-
-
-                    return response()->json([
-
-                        'status'  => true,
-
-                        'message' => 'Login Successfully',
-
-                        'data'    => $userdata
-
-                    ]);
-
-
+                    return $this->sendAgentLoginOtp($user);
 
                 } else {
 
@@ -342,51 +312,7 @@ class AgentApiController extends Controller
 
             ])) {
 
-
-
-                DB::table('agents')
-
-                    ->where('id', $user->id)
-
-                    ->update([
-
-                        'login_count' => 0
-
-                    ]);
-
-
-
-                $token = JWTAuth::fromUser(Agent::find($user->id));
-
-
-
-                $userdata = DB::table('agents')
-
-                                ->where('id', $user->id)
-
-                                ->first();
-
-
-
-                $is_popup = ($user->first_login == 0) ? '1' : '0';
-
-
-
-                return response()->json([
-
-                    'status'  => true,
-
-                    'message' => 'Login Successfully',
-
-                    'access_token' => $token,
-
-                    'is_popup'    => $is_popup,
-
-                    'data'    => $userdata
-
-                ]);
-
-
+                return $this->sendAgentLoginOtp($user);
 
             } else {
 
@@ -450,7 +376,281 @@ class AgentApiController extends Controller
 
     }
 
+    public function verifyAgentLoginOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'otp' => 'required',
+            'login_token' => 'required',
+        ]);
 
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $user = DB::table('agents')->where('email', $request->email)->first();
+
+        $tokenError = $this->validateAgentLoginToken($user, $request->login_token);
+        if ($tokenError) {
+            return $tokenError;
+        }
+
+        if ((int) $user->login_otp_attempts >= $this->agentLoginOtpMaxAttempts()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Maximum OTP attempts reached. Please resend OTP.',
+                'remaining_attempts' => 0,
+                'max_attempts' => $this->agentLoginOtpMaxAttempts(),
+            ], 429);
+        }
+
+        if (empty($user->login_otp) || empty($user->login_otp_expires_at) || Carbon::parse($user->login_otp_expires_at)->isPast()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'OTP expired. Please resend OTP.',
+                'otp_expired' => true,
+                'remaining_attempts' => max(0, $this->agentLoginOtpMaxAttempts() - (int) $user->login_otp_attempts),
+            ], 400);
+        }
+
+        if (!Hash::check((string) $request->otp, $user->login_otp)) {
+            $attempts = (int) $user->login_otp_attempts + 1;
+            $remaining = max(0, $this->agentLoginOtpMaxAttempts() - $attempts);
+
+            $update = ['login_otp_attempts' => $attempts];
+            if ($remaining === 0) {
+                $update['login_otp'] = null;
+            }
+
+            DB::table('agents')->where('id', $user->id)->update($update);
+
+            if ($remaining === 0) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Maximum OTP attempts reached. Please resend OTP.',
+                    'remaining_attempts' => 0,
+                    'max_attempts' => $this->agentLoginOtpMaxAttempts(),
+                ], 429);
+            }
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid OTP.',
+                'remaining_attempts' => $remaining,
+                'max_attempts' => $this->agentLoginOtpMaxAttempts(),
+            ], 401);
+        }
+
+        return $this->completeAgentLogin($user);
+    }
+
+    public function resendAgentLoginOtp(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'login_token' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $user = DB::table('agents')->where('email', $request->email)->first();
+
+        $tokenError = $this->validateAgentLoginToken($user, $request->login_token);
+        if ($tokenError) {
+            return $tokenError;
+        }
+
+        $resendAfter = $this->agentLoginOtpResendAfter($user);
+        if ($resendAfter > 0) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please wait ' . $resendAfter . ' seconds before resending OTP.',
+                'resend_after' => $resendAfter,
+                'otp_expires_in' => $this->agentLoginOtpExpiresIn($user),
+            ], 429);
+        }
+
+        return $this->sendAgentLoginOtp($user, $request->login_token);
+    }
+
+    private function sendAgentLoginOtp($user, $existingLoginToken = null)
+    {
+        $otp = (string) random_int(100000, 999999);
+        $loginToken = $existingLoginToken ?: Str::random(64);
+        $now = Carbon::now();
+
+        try {
+            Mail::send('emails.agent-login-otp', [
+                'otp' => $otp,
+                'expiresInMinutes' => $this->agentLoginOtpExpireMinutes(),
+            ], function ($message) use ($user) {
+                $message->to($user->email)
+                    ->subject('Agent Login OTP');
+            });
+        } catch (\Throwable $e) {
+            \Log::error('Agent login OTP email failed', [
+                'agent_id' => $user->id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to send OTP email. Please try again.',
+            ], 500);
+        }
+
+        DB::table('agents')->where('id', $user->id)->update([
+            'login_otp' => Hash::make($otp),
+            'login_otp_expires_at' => $now->copy()->addMinutes($this->agentLoginOtpExpireMinutes()),
+            'login_otp_sent_at' => $now,
+            'login_otp_attempts' => 0,
+            'login_token' => Hash::make($loginToken),
+            'login_token_expires_at' => $now->copy()->addMinutes($this->agentLoginTokenExpireMinutes()),
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'otp_required' => true,
+            'message' => 'OTP sent to your email.',
+            'email' => $user->email,
+            'login_token' => $loginToken,
+            'otp_expires_in' => $this->agentLoginOtpExpireMinutes() * 60,
+            'resend_after' => $this->agentLoginOtpResendSeconds(),
+            'max_attempts' => $this->agentLoginOtpMaxAttempts(),
+            'remaining_attempts' => $this->agentLoginOtpMaxAttempts(),
+        ]);
+    }
+
+    private function completeAgentLogin($user)
+    {
+        $isFirstTimeLogin = ((string) $user->first_time_login === '1');
+
+        $clearOtp = [
+            'login_count' => 0,
+            'login_otp' => null,
+            'login_otp_expires_at' => null,
+            'login_otp_sent_at' => null,
+            'login_otp_attempts' => 0,
+            'login_token' => null,
+            'login_token_expires_at' => null,
+        ];
+
+        if ($isFirstTimeLogin) {
+            $clearOtp['first_time_login'] = 0;
+        }
+
+        DB::table('agents')->where('id', $user->id)->update($clearOtp);
+
+        $userdata = $this->agentLoginUserData($user->id);
+
+        if ($isFirstTimeLogin) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Login Successfully',
+                'data' => $userdata,
+            ]);
+        }
+
+        $token = JWTAuth::fromUser(Agent::find($user->id));
+        $is_popup = ($user->first_login == 0) ? '1' : '0';
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Login Successfully',
+            'access_token' => $token,
+            'is_popup' => $is_popup,
+            'data' => $userdata,
+        ]);
+    }
+
+    private function validateAgentLoginToken($user, $loginToken)
+    {
+        if (empty($user) || empty($user->login_token) || empty($user->login_token_expires_at)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Login session expired. Please login again.',
+            ], 401);
+        }
+
+        if (Carbon::parse($user->login_token_expires_at)->isPast() || !Hash::check((string) $loginToken, $user->login_token)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Login session expired. Please login again.',
+            ], 401);
+        }
+
+        return null;
+    }
+
+    private function agentLoginUserData($userId)
+    {
+        $userdata = DB::table('agents')->where('id', $userId)->first();
+
+        if ($userdata) {
+            unset(
+                $userdata->login_otp,
+                $userdata->login_otp_expires_at,
+                $userdata->login_otp_sent_at,
+                $userdata->login_otp_attempts,
+                $userdata->login_token,
+                $userdata->login_token_expires_at
+            );
+        }
+
+        return $userdata;
+    }
+
+    private function agentLoginOtpExpiresIn($user)
+    {
+        if (empty($user->login_otp_expires_at)) {
+            return 0;
+        }
+
+        return max(0, (int) ceil(Carbon::now()->diffInSeconds(Carbon::parse($user->login_otp_expires_at), false)));
+    }
+
+    private function agentLoginOtpResendAfter($user)
+    {
+        if (empty($user->login_otp_sent_at)) {
+            return 0;
+        }
+
+        $availableAt = Carbon::parse($user->login_otp_sent_at)->addSeconds($this->agentLoginOtpResendSeconds());
+
+        if (Carbon::now()->gte($availableAt)) {
+            return 0;
+        }
+
+        return max(1, (int) ceil(Carbon::now()->diffInSeconds($availableAt)));
+    }
+
+    private function agentLoginOtpExpireMinutes()
+    {
+        return 5;
+    }
+
+    private function agentLoginOtpResendSeconds()
+    {
+        return 60;
+    }
+
+    private function agentLoginOtpMaxAttempts()
+    {
+        return 5;
+    }
+
+    private function agentLoginTokenExpireMinutes()
+    {
+        return 10;
+    }
 
 public function agentlogout(Request $request)
 
@@ -627,6 +827,319 @@ public function agentgetprofile(Request $request)
 }
 
 
+
+public function agentgeneralinformationupdate(Request $request)
+{
+    try {
+        $token = JWTAuth::getToken();
+        $apy = JWTAuth::getPayload($token)->toArray();
+        $userId = $apy['sub'];
+
+        $agent = Agent::where('id', $userId)->first();
+        if (!$agent) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Agent not found',
+            ], 404);
+        }
+
+        if ($request->filled('newpassword')) {
+            $agent->newpassword = $request->newpassword;
+            $agent->password = bcrypt($request->newpassword);
+        }
+        if ($request->filled('reset')) {
+            $agent->resetdays = $request->reset;
+        }
+        if ($request->filled('reset_date')) {
+            $ts = strtotime((string) $request->reset_date);
+            if ($ts !== false) {
+                $agent->resetdate = date('Y-m-d', $ts);
+            }
+        }
+        if ($request->has('question1')) {
+            $agent->que1 = $request->question1;
+        }
+        if ($request->has('answer1')) {
+            $agent->ans1 = $request->answer1;
+        }
+        if ($request->has('question2')) {
+            $agent->que2 = $request->question2;
+        }
+        if ($request->has('answer2')) {
+            $agent->ans2 = $request->answer2;
+        }
+        if ($request->has('question3')) {
+            $agent->que3 = $request->question3;
+        }
+        if ($request->has('answer3')) {
+            $agent->ans3 = $request->answer3;
+        }
+        if ($request->has('address1')) {
+            $agent->address1 = $request->address1;
+        }
+        if ($request->has('address2')) {
+            $agent->address2 = $request->address2;
+        }
+        if ($request->has('country')) {
+            $agent->country = $request->country;
+        }
+        if ($request->has('city')) {
+            $agent->city = $request->city;
+        }
+        if ($request->has('state')) {
+            $agent->state = $request->state;
+        }
+        if ($request->has('zip')) {
+            $agent->zip = $request->zip;
+        }
+        if ($request->has('telephone1')) {
+            $agent->telephone1 = $request->telephone1;
+        }
+        if ($request->has('telephone1type')) {
+            $agent->telephone_type1 = $request->telephone1type;
+        }
+        if ($request->has('telephone2')) {
+            $agent->telephone2 = $request->telephone2;
+        }
+        if ($request->has('telephone2type')) {
+            $agent->telephone_type2 = $request->telephone2type;
+        }
+
+        $agent->first_login = 1;
+        $agent->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Successfully Updated Information!',
+        ], 200);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status' => false,
+            'message' => $e->getMessage(),
+        ], 500);
+    }
+}
+
+private function agentDashboardDaysUntil($date)
+{
+    $timestamp = strtotime((string) $date);
+    if ($timestamp === false) {
+        return null;
+    }
+    return (int) floor(($timestamp - strtotime(date('Y-m-d'))) / (60 * 60 * 24));
+}
+
+private function agentDashboardFormatDate($date)
+{
+    $timestamp = strtotime((string) $date);
+    return $timestamp === false ? (string) $date : date('m/d/Y', $timestamp);
+}
+
+private function agentDashboardSection($title, array $items)
+{
+    return ['title' => $title, 'count' => count($items), 'items' => $items];
+}
+
+private function agentDashboardAlerts($agent)
+{
+    $insuranceLicenseBuckets = ['reminder' => [], 'notification' => [], 'warning' => []];
+    $licenseOwners = [];
+    foreach (DB::table('Insurancelicense')->get() as $license) {
+        $days = $this->agentDashboardDaysUntil($license->duedate);
+        if ($days === null) {
+            continue;
+        }
+        $bucket = $days <= 2 ? 'warning' : ($days <= 10 ? 'notification' : ($days <= 30 ? 'reminder' : null));
+        if ($bucket === null) {
+            continue;
+        }
+        if (!array_key_exists($license->agent_id, $licenseOwners)) {
+            $licenseOwners[$license->agent_id] = DB::table('agents')->where('id', $license->agent_id)->value('company_name');
+        }
+        $insuranceLicenseBuckets[$bucket][] = [
+            'code' => (string) ($licenseOwners[$license->agent_id] ?? ''),
+            'name' => (string) ($license->profession ?? ''),
+            'regarding' => 'Insurance License expiration',
+            'date' => $this->agentDashboardFormatDate($license->duedate),
+            'extra' => [
+                ['label' => 'Type of license', 'value' => (string) ($license->typeoflicense ?? '')],
+                ['label' => 'License', 'value' => (string) ($license->license ?? '')],
+            ],
+        ];
+    }
+
+    $agentLicenses = [];
+    foreach (DB::table('Insurancelicense')->where('agent_id', $agent->id)->get() as $license) {
+        $agentLicenses[] = [
+            'code' => (string) ($agent->company_name ?? ''),
+            'name' => (string) ($license->profession ?? ''),
+            'regarding' => 'Insurance License / ' . ($license->state ?? ''),
+            'date' => $this->agentDashboardFormatDate($license->duedate),
+            'extra' => [
+                ['label' => 'Type of license', 'value' => (string) ($license->typeoflicense ?? '')],
+                ['label' => 'License', 'value' => (string) ($license->license ?? '')],
+            ],
+        ];
+    }
+
+    $adminLicenseBuckets = ['reminder' => [], 'notification' => [], 'warning' => []];
+    $currentYear = date('Y');
+    $nextYear = date('Y', strtotime('+1 year'));
+    $adminLicenses = DB::table('admin_license')
+        ->whereIn('type', ['Business License', 'Professional License'])
+        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) >= ?", [$currentYear])
+        ->whereRaw("YEAR(STR_TO_DATE(bus_license_exp_date, '%m/%d/%Y')) <= ?", [$nextYear])
+        ->get();
+    foreach ($adminLicenses as $license) {
+        $days = $this->agentDashboardDaysUntil($license->bus_license_exp_date);
+        if ($days === null) {
+            continue;
+        }
+        $bucket = $days <= 2 ? 'warning' : ($days <= 10 ? 'notification' : ($days <= 30 ? 'reminder' : null));
+        if ($bucket === null) {
+            continue;
+        }
+        $adminLicenseBuckets[$bucket][] = [
+            'code' => 'Admin',
+            'name' => 'Bombaywala Agency LLC',
+            'regarding' => $license->type == 'Business License'
+                ? 'Admin Business License expiration'
+                : 'Admin Professional License expiration',
+            'date' => $this->agentDashboardFormatDate($license->bus_license_exp_date),
+            'extra' => [
+                ['label' => 'License', 'value' => (string) $license->type],
+            ],
+        ];
+    }
+
+    $eoBucketOf = function ($policyEndDate) {
+        $expiry = \DateTime::createFromFormat('m/d/Y', (string) $policyEndDate);
+        if (!$expiry) {
+            return null;
+        }
+        $today = new \DateTime(date('m/d/Y'));
+        $diffDays = $today->diff($expiry)->days;
+        if ($expiry < $today || $diffDays <= 2) {
+            return 'warning';
+        }
+        if ($diffDays <= 10) {
+            return 'notification';
+        }
+        return $diffDays <= 30 ? 'reminder' : null;
+    };
+
+    $allEoCounts = ['reminder' => 0, 'notification' => 0, 'warning' => 0];
+    foreach (DB::table('e_and_o_ins')->get() as $eo) {
+        $bucket = $eoBucketOf($eo->policy_end_date);
+        if ($bucket !== null) {
+            $allEoCounts[$bucket]++;
+        }
+    }
+
+    $agentEoBuckets = ['reminder' => [], 'notification' => [], 'warning' => []];
+    foreach (DB::table('e_and_o_ins')->where('agent_id', $agent->id)->get() as $eo) {
+        $bucket = $eoBucketOf($eo->policy_end_date);
+        if ($bucket === null) {
+            continue;
+        }
+        $agentEoBuckets[$bucket][] = [
+            'code' => (string) ($agent->agent_id ?? ''),
+            'name' => (string) ($agent->company_name ?? ''),
+            'regarding' => 'E & O Ins.',
+            'date' => (string) $eo->policy_end_date,
+            'extra' => [
+                ['label' => 'Coverage Amount', 'value' => (string) ($eo->coverage_amount ?? '')],
+                ['label' => 'Company Name', 'value' => (string) ($eo->company_name ?? '')],
+            ],
+        ];
+    }
+
+    $agentLogin = [[
+        'code' => (string) ($agent->agent_id ?? ''),
+        'name' => (string) ($agent->company_name ?? ''),
+        'regarding' => ($agent->usertype ?? '') . ' Login password Reset',
+        'date' => $this->agentDashboardFormatDate($agent->resetdate ?? ''),
+        'extra' => [],
+    ]];
+
+    $nonEmpty = function (array $sections) {
+        return array_values(array_filter($sections, function ($section) {
+            return $section['count'] > 0;
+        }));
+    };
+
+    return [
+        'reminder' => [
+            'title' => 'Reminder',
+            'subtitle' => '30 Days',
+            'count' => count($insuranceLicenseBuckets['reminder']) + $allEoCounts['reminder'],
+            'sections' => $nonEmpty([
+                $this->agentDashboardSection('Agent/Agency Insurance License Expiration', $insuranceLicenseBuckets['reminder']),
+                $this->agentDashboardSection('Admin Profile', $adminLicenseBuckets['reminder']),
+                $this->agentDashboardSection('E & O Ins.', $agentEoBuckets['reminder']),
+            ]),
+        ],
+        'notification' => [
+            'title' => 'Notification',
+            'subtitle' => '10 Days',
+            'count' => count($insuranceLicenseBuckets['notification']) + $allEoCounts['notification'],
+            'sections' => $nonEmpty([
+                $this->agentDashboardSection('Agent/Agency Insurance License Expiration', $insuranceLicenseBuckets['notification']),
+                $this->agentDashboardSection('Admin Profile', $adminLicenseBuckets['notification']),
+                $this->agentDashboardSection('E & O Ins.', $agentEoBuckets['notification']),
+            ]),
+        ],
+        'warning' => [
+            'title' => 'Warning',
+            'subtitle' => '2 Days',
+            'count' => count($agentLogin) + count($agentLicenses) + count($agentEoBuckets['warning']),
+            'sections' => $nonEmpty([
+                $this->agentDashboardSection('Agent Login Password', $agentLogin),
+                $this->agentDashboardSection('Agent/Agency Insurance License Expiration', $agentLicenses),
+                $this->agentDashboardSection('E & O Ins.', $agentEoBuckets['warning']),
+                $this->agentDashboardSection('Admin Profile', $adminLicenseBuckets['notification']),
+            ]),
+        ],
+    ];
+}
+
+private function agentDashboardPolicyReport()
+{
+    $tabs = [
+        'Commercial' => 'cust_commricial_ind',
+        'Bond' => 'cust_commricial_bond',
+        'Health' => 'cust_commricial_health',
+        'Life' => 'cust_commricial_life',
+        'Annuity' => 'cust_commricial_annuity',
+    ];
+
+    $report = [];
+    foreach ($tabs as $title => $table) {
+        $rows = DB::table($table)
+            ->join('customers', 'customers.id', '=', $table . '.customer_id')
+            ->select($table . '.ind_name', 'customers.policystatus')
+            ->get();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $name = (string) $row->ind_name;
+            if (!isset($counts[$name])) {
+                $counts[$name] = ['title' => $name, 'active' => 0, 'inactive' => 0, 'expired' => 0];
+            }
+            if ($row->policystatus == 1) {
+                $counts[$name]['active']++;
+            } elseif ($row->policystatus == 0) {
+                $counts[$name]['inactive']++;
+            } elseif ($row->policystatus == 2) {
+                $counts[$name]['expired']++;
+            }
+        }
+
+        $report[] = ['title' => $title, 'policies' => array_values($counts)];
+    }
+
+    return $report;
+}
 
 public function agentgetdashboardcount(Request $request)
 
@@ -1168,7 +1681,19 @@ public function agentgetdashboardcount(Request $request)
 
 
 
-                'insurance_policy_report' => $insurance_policy_report
+                'today_date' => date('m/d/Y'),
+
+                'today_day' => date('l'),
+
+                'alerts' => $this->agentDashboardAlerts($getdat),
+
+                'todo_list' => [
+                    ['id' => 1, 'title' => '1', 'description' => 'Item 1'],
+                    ['id' => 2, 'title' => '2', 'description' => 'Item 2'],
+                    ['id' => 3, 'title' => '3', 'description' => 'Item 3'],
+                ],
+
+                'insurance_policy_report' => $this->agentDashboardPolicyReport()
 
 
 
@@ -14348,6 +14873,538 @@ public function notesheetdelete(Request $request)
         }
 
 }
+
+    public function signupCheckEmail(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $email = strtolower(trim($request->email));
+        $agent = $this->findSignupAgentByEmail($email);
+
+        if ($this->isCompletedSignupAgent($agent)) {
+            return response()->json([
+                'status' => true,
+                'available' => false,
+                'pending' => false,
+                'message' => 'This email already in used',
+            ]);
+        }
+
+        return response()->json([
+            'status' => true,
+            'available' => true,
+            'pending' => !empty($agent),
+            'id' => $agent->id ?? null,
+            'message' => 'Email is available.',
+        ]);
+    }
+
+    public function signupGetCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'agent' => 'required|in:Agent,Agency',
+            'basic_address1' => 'required|string',
+            'basic_country' => 'required|string',
+            'basic_city' => 'required|string',
+            'basic_state' => 'required|string',
+            'basic_zip' => 'required|string',
+            'basic_telephone1' => 'required|string',
+            'basic_telephone_type1' => 'required|string',
+            'basic_email' => 'required|email',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        if ($request->agent === 'Agent' && trim((string) $request->fname) === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'First Name is required.',
+            ], 422);
+        }
+
+        if ($request->agent === 'Agency') {
+            if (trim((string) $request->company_name) === '' || trim((string) $request->agency_name) === '') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Company Name and Agency Name are required.',
+                ], 422);
+            }
+        }
+
+        $email = strtolower(trim($request->basic_email));
+        $agent = $this->findSignupAgentByEmail($email);
+
+        if ($this->isCompletedSignupAgent($agent)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This email already in used',
+            ], 409);
+        }
+
+        $key = 'agent-signup-otp:' . hash('sha256', $email);
+        $maxAttempts = 5;
+        $decaySeconds = 3600;
+
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($key);
+            return response()->json([
+                'status' => false,
+                'message' => 'Maximum 5 OTP requests allowed. Please try again after '
+                    . ceil($seconds / 60) . ' minutes.',
+            ], 429);
+        }
+
+        try {
+            $code = '';
+            $permittedChars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*';
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $permittedChars[random_int(0, strlen($permittedChars) - 1)];
+            }
+
+            $agentData = $this->signupBasicAgentData($request, $email);
+            $agentData['vcode'] = $code;
+            $agentData['status'] = 3;
+            $agentData['updated_at'] = date('Y-m-d H:i:s');
+
+            if ($agent) {
+                DB::table('agents')->where('id', $agent->id)->update($agentData);
+                $agentRowId = $agent->id;
+            } else {
+                $agentData['created_at'] = date('Y-m-d H:i:s');
+                $agentRowId = DB::table('agents')->insertGetId($agentData);
+            }
+
+            $displayName = $request->agent === 'Agency'
+                ? trim((string) $request->agency_name)
+                : trim($request->fname . ' ' . $request->lname);
+
+            $html = '
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            </head>
+            <body style="margin:0;padding:20px;font-family:Arial,Helvetica,sans-serif;color:#222;">
+                <table role="presentation" cellpadding="0" cellspacing="0"
+                       style="width:100%;max-width:800px;border:1px solid #ccc;margin:0 auto;">
+                    <tr>
+                        <td style="background:#29abe2;color:#fff;padding:10px;text-align:center;font-size:20px;font-weight:bold;">
+                            Do My Insurance Email Verification
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:15px;">
+                            <table role="presentation" cellpadding="5" cellspacing="0"
+                                   style="width:100%;font-size:14px;text-align:left;">
+                                <tr>
+                                    <td>Name</td>
+                                    <td>:</td>
+                                    <td>' . e($displayName) . '</td>
+                                </tr>
+                                <tr>
+                                    <td>Email</td>
+                                    <td>:</td>
+                                    <td>' . e($email) . '</td>
+                                </tr>
+                                <tr>
+                                    <td>Verification Code</td>
+                                    <td>:</td>
+                                    <td>' . e($code) . '</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background:#025f86;color:#fff;font-size:12px;text-align:center;padding:10px;">
+                            &copy; 2026 Do My Insurance. All Rights Reserved.
+                        </td>
+                    </tr>
+                </table>
+            </body>
+            </html>';
+
+            try {
+                Mail::html($html, function ($message) use ($email) {
+                    $message->to($email)
+                        ->from(config('mail.from.address'), config('mail.from.name'))
+                        ->subject('DMI Code Verification');
+                });
+            } catch (\Throwable $mailError) {
+                \Log::error('agent signupGetCode email failed', [
+                    'email' => $email,
+                    'message' => $mailError->getMessage(),
+                ]);
+
+                if (!config('app.debug')) {
+                    throw $mailError;
+                }
+
+                \Log::info('agent signupGetCode local verification code', [
+                    'email' => $email,
+                    'code' => $code,
+                ]);
+            }
+
+            RateLimiter::hit($key, $decaySeconds);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Verification code sent successfully. Please check your email.',
+                'id' => $agentRowId,
+                'email' => $email,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('agent signupGetCode failed', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to process your request. Please try again.',
+            ], 500);
+        }
+    }
+
+    public function signupVerifyCode(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'code' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $email = strtolower(trim($request->email));
+        $code = trim((string) $request->code);
+        $agent = $this->findSignupAgentByEmail($email);
+
+        if (!$agent) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please click Get Code first.',
+            ], 404);
+        }
+
+        if ($this->isCompletedSignupAgent($agent)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'This email already in used',
+            ], 409);
+        }
+
+        if (trim((string) $agent->vcode) === '' || trim((string) $agent->vcode) !== $code) {
+            return response()->json([
+                'status' => false,
+                'verified' => false,
+                'message' => 'Invalid verification code. Please check your email and try again.',
+            ], 422);
+        }
+
+        return response()->json([
+            'status' => true,
+            'verified' => true,
+            'id' => $agent->id,
+            'email' => $email,
+            'message' => 'Verification code verified successfully.',
+        ]);
+    }
+
+    public function signupRegister(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'code' => 'required|string',
+            'agent' => 'required|in:Agent,Agency',
+            'basic_address1' => 'required|string',
+            'basic_country' => 'required|string',
+            'basic_city' => 'required|string',
+            'basic_state' => 'required|string',
+            'basic_zip' => 'required|string',
+            'basic_telephone1' => 'required|string',
+            'basic_email' => 'required|email',
+            'username' => 'required|string',
+            'password' => 'required|string',
+            'term' => 'required',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        if (!in_array((string) $request->term, ['1', 'true', 'on'], true) && $request->term !== true && $request->term !== 1) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Please agree to the Terms and Conditions.',
+            ], 422);
+        }
+
+        $password = (string) $request->password;
+
+        if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/', $password)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Password must be at least 8 characters and include uppercase, lowercase, number, and special character (!@#$%^&*).',
+            ], 422);
+        }
+
+        if ($request->agent === 'Agent' && trim((string) $request->fname) === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'First Name is required.',
+            ], 422);
+        }
+
+        if ($request->agent === 'Agency') {
+            if (trim((string) $request->company_name) === '' || trim((string) $request->agency_name) === '') {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Company Name and Agency Name are required.',
+                ], 422);
+            }
+        }
+
+        try {
+            $email = strtolower(trim($request->basic_email));
+            $agent = DB::table('agents')->where('id', $request->id)->first();
+
+            if (!$agent) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Signup session not found. Please click Get Code again.',
+                ], 404);
+            }
+
+            $savedEmail = strtolower(trim((string) ($agent->basic_email ?: $agent->email)));
+            if ($savedEmail !== $email) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Email does not match the verified signup record.',
+                ], 422);
+            }
+
+            if ($this->isCompletedSignupAgent($agent)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This email already in used',
+                ], 409);
+            }
+
+            if (trim((string) $agent->vcode) === '' || trim((string) $agent->vcode) !== trim((string) $request->code)) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Please verify the email code before creating your account.',
+                ], 422);
+            }
+
+            $username = trim((string) $request->username);
+            $usernameTaken = DB::table('agents')
+                ->whereRaw('LOWER(username) = ?', [strtolower($username)])
+                ->where('id', '!=', $agent->id)
+                ->whereNotNull('password')
+                ->where('password', '!=', '')
+                ->exists();
+
+            if ($usernameTaken) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'This username already in used',
+                ], 409);
+            }
+
+            $finalAgentId = $this->generateSignupAgentId();
+            $agentData = $this->signupBasicAgentData($request, $email);
+
+            $agentData['agent_id'] = $finalAgentId;
+            $agentData['username'] = $username;
+            $agentData['password'] = Hash::make($password);
+            $agentData['newpassword'] = substr($password, 0, 15);
+            $agentData['que1'] = $request->que1;
+            $agentData['ans1'] = $request->ans1;
+            $agentData['que2'] = $request->que2;
+            $agentData['ans2'] = $request->ans2;
+            $agentData['que3'] = $request->que3;
+            $agentData['ans3'] = $request->ans3;
+            $agentData['term'] = 1;
+            $agentData['vcode'] = '';
+            $agentData['status'] = 0;
+            $agentData['adminstatus'] = 0;
+            $agentData['startdate'] = date('d-m-Y');
+            $agentData['updated_at'] = date('Y-m-d H:i:s');
+
+            DB::table('agents')->where('id', $agent->id)->update($agentData);
+
+            $displayName = $request->agent === 'Agency'
+                ? trim((string) $request->agency_name)
+                : trim($request->fname . ' ' . $request->mname . ' ' . $request->lname);
+
+            try {
+                $html = '
+                <html>
+                <body style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;">
+                    <table style="width:800px;margin-top:30px;border:1px solid #ccc;font-family:Arial,Helvetica,sans-serif;" align="center">
+                        <tr>
+                            <td style="background:#29abe2;color:#ffffff;padding:5px;text-align:center;font-size:20px;font-weight:bold;">DMI Agent</td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <table style="font-size:14px;text-align:left;width:100%;" cellpadding="5">
+                                    <tr><td style="width:40%;padding:7px 10px;">Agent ID</td><td>:</td><td>' . e($finalAgentId) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Agent Name</td><td>:</td><td>' . e($displayName) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Agent Email</td><td>:</td><td>' . e($email) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Password</td><td>:</td><td>' . e($password) . '</td></tr>
+                                    <tr><td style="width:40%;padding:7px 10px;">Link</td><td>:</td><td><a href="http://domyinsurance.com/broker-agent/login">Click Here</a></td></tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="background:#025f86;color:#fff;font-size:12px;text-align:center;padding:10px 0;">&copy; 2026 Do My Insurance. All Rights Reserved.</td>
+                        </tr>
+                    </table>
+                </body>
+                </html>';
+
+                Mail::html($html, function ($message) use ($email) {
+                    $message->to($email)
+                        ->from(config('mail.from.address'), config('mail.from.name'))
+                        ->subject('Agent Registration');
+                });
+            } catch (\Throwable $mailError) {
+                \Log::error('agent signupRegister email failed', [
+                    'id' => $agent->id,
+                    'message' => $mailError->getMessage(),
+                ]);
+            }
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Successfully Added Agent / Agency',
+                'agent_id' => $finalAgentId,
+                'id' => $agent->id,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('agent signupRegister failed', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to register agent. Please try again.',
+            ], 500);
+        }
+    }
+
+    private function signupBasicAgentData(Request $request, $email)
+    {
+        return [
+            'usertype' => $request->agent,
+            'company_name' => $request->company_name,
+            'agency_name' => $request->agency_name,
+            'basic_address1' => $request->basic_address1,
+            'basic_address2' => $request->basic_address2,
+            'basic_country' => $request->basic_country,
+            'basic_city' => $request->basic_city,
+            'basic_state' => $request->basic_state,
+            'basic_zip' => $request->basic_zip,
+            'basic_telephone1' => $request->basic_telephone1,
+            'basic_telephone2' => $request->basic_telephone2,
+            'basic_ext1' => $request->basic_ext1,
+            'basic_ext2' => $request->basic_ext2,
+            'basic_telephone_type1' => $request->basic_telephone_type1,
+            'basic_telephone_type2' => $request->basic_telephone_type2,
+            'basic_email' => $email,
+            'basic_fax' => $request->basic_fax,
+            'fname' => $request->fname,
+            'mname' => $request->mname,
+            'lname' => $request->lname,
+            'type' => $request->typename,
+            'address1' => $request->basic_address1,
+            'address2' => $request->basic_address2,
+            'city' => $request->basic_city,
+            'state' => $request->basic_state,
+            'zip' => $request->basic_zip,
+            'country' => $request->basic_country,
+            'telephone1' => $request->basic_telephone1,
+            'telephone2' => $request->basic_telephone2,
+            'ext1' => $request->basic_ext1,
+            'ext2' => $request->basic_ext2,
+            'telephone_type1' => $request->basic_telephone_type1,
+            'telephone_type2' => $request->basic_telephone_type2,
+            'email' => $email,
+            'fax' => $request->basic_fax,
+        ];
+    }
+
+    private function findSignupAgentByEmail($email)
+    {
+        $email = strtolower(trim($email));
+
+        return DB::table('agents')
+            ->where(function ($query) use ($email) {
+                $query->whereRaw('LOWER(email) = ?', [$email])
+                    ->orWhereRaw('LOWER(basic_email) = ?', [$email]);
+            })
+            ->orderBy('id', 'desc')
+            ->first();
+    }
+
+    private function isCompletedSignupAgent($agent)
+    {
+        if (!$agent) {
+            return false;
+        }
+
+        $status = (string) $agent->status;
+        $hasPassword = !empty($agent->password);
+        $hasAgentId = !empty($agent->agent_id);
+
+        if ($status === '1') {
+            return true;
+        }
+
+        return $hasPassword && $hasAgentId;
+    }
+
+    private function generateSignupAgentId()
+    {
+        $lastAgent = DB::table('agents')
+            ->whereNotNull('agent_id')
+            ->where('agent_id', '!=', '')
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $nextNumber = 1;
+        if ($lastAgent && !empty($lastAgent->agent_id)) {
+            $parts = explode('-', $lastAgent->agent_id);
+            $nextNumber = ((int) end($parts)) + 1;
+        }
+
+        return 'DMI-REG-AG-' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+    }
 
 }
 

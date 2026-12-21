@@ -35,13 +35,17 @@ Route::get('/check-jwt', function () {
 });
 
   Route::get('customers/termsconditions', [CustomerApiController::class, 'termsconditions']);  
+  Route::post('customers/countrywisestate', [CustomerApiController::class, 'countrywisestate']);
+  Route::post('customers/signup/check-email', [CustomerApiController::class, 'signupCheckEmail']);
+  Route::post('customers/signup/get-code', [CustomerApiController::class, 'signupGetCode']);
+  Route::post('customers/signup/verify-code', [CustomerApiController::class, 'signupVerifyCode']);
+  Route::post('customers/signup/register', [CustomerApiController::class, 'signupRegister']);
 
 Route::middleware(['jwt.verify'])->group(function () {
     Route::post('customers/logout', [CustomerApiController::class, 'logout']);
     Route::post('customers/generalinformationupdate', [CustomerApiController::class, 'generalinformationupdate']);
     Route::get('customers/getprofile', [CustomerApiController::class, 'getprofile']);
     Route::get('customers/getdashboardcount', [CustomerApiController::class, 'getdashboardcount']);
-    Route::post('customers/countrywisestate', [CustomerApiController::class, 'countrywisestate']);
     Route::get('customers/usastates', [CustomerApiController::class, 'usastates']);
     Route::post('customers/profilecontactlist', [CustomerApiController::class, 'profilecontactlist']);
     Route::post('customers/profileaddupdatecontact', [CustomerApiController::class, 'profileaddupdatecontact']);
@@ -100,6 +104,7 @@ Route::middleware(['jwt.verify'])->group(function () {
     Route::post('customers/profileproductinsuracelist', [CustomerApiController::class, 'profileproductinsuracelist']);
 
     //Broker-Agent Apis
+    Route::post('broker-agent/agentgeneralinformationupdate', [AgentApiController::class, 'agentgeneralinformationupdate']);
     Route::get('broker-agent/agentgettypeofappt', [AgentApiController::class, 'agentgettypeofappt']);
     Route::get('broker-agent/agentgetprofile', [AgentApiController::class, 'agentgetprofile']);
     Route::get('broker-agent/agentusastates', [AgentApiController::class, 'agentusastates']);
@@ -311,16 +316,24 @@ Route::post('Ganesh-Admin/verify-code', [AdminApiController::class, 'verifyCode'
 Route::post('Ganesh-Admin/update-password', [AdminApiController::class, 'updatePassword']);
 
 Route::post('customers/login', [CustomerApiController::class, 'login']);
+Route::post('customers/login/verify-otp', [CustomerApiController::class, 'verifyLoginOtp']);
+Route::post('customers/login/resend-otp', [CustomerApiController::class, 'resendLoginOtp']);
 Route::post('customers/forgotPassword', [CustomerApiController::class, 'forgotPassword']);
 Route::post('customers/verifyForgotOtp', [CustomerApiController::class, 'verifyForgotOtp']);
 Route::post('customers/resetPassword', [CustomerApiController::class, 'resetPassword']);
 
 Route::post('broker-agent/agentlogin', [AgentApiController::class, 'agentlogin']);
+Route::post('broker-agent/agentlogin/verify-otp', [AgentApiController::class, 'verifyAgentLoginOtp']);
+Route::post('broker-agent/agentlogin/resend-otp', [AgentApiController::class, 'resendAgentLoginOtp']);
 Route::post('broker-agent/agentforgotPassword', [AgentApiController::class, 'agentforgotPassword']);
 Route::post('broker-agent/agentverifyForgotOtp', [AgentApiController::class, 'agentverifyForgotOtp']);
 Route::post('broker-agent/agentresetPassword', [AgentApiController::class, 'agentresetPassword']);
 Route::post('broker-agent/agentcountrywisestate', [AgentApiController::class, 'agentcountrywisestate']);
 Route::post('broker-agent/agentregistration', [AgentApiController::class, 'agentregistration']);
+Route::post('broker-agent/signup/check-email', [AgentApiController::class, 'signupCheckEmail']);
+Route::post('broker-agent/signup/get-code', [AgentApiController::class, 'signupGetCode']);
+Route::post('broker-agent/signup/verify-code', [AgentApiController::class, 'signupVerifyCode']);
+Route::post('broker-agent/signup/register', [AgentApiController::class, 'signupRegister']);
 Route::get('broker-agent/agentregistrationquestionlist', [AgentApiController::class, 'agentregistrationquestionlist']);
 Route::get('broker-agent/agenttermsconditions', [AgentApiController::class, 'agenttermsconditions']);
 

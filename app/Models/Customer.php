@@ -23,6 +23,13 @@ class Customer extends Authenticatable implements JWTSubject
     protected $hidden = [
         'password',
         'remember_token',
+        'otp',
+        'login_otp',
+        'login_otp_expires_at',
+        'login_otp_sent_at',
+        'login_otp_attempts',
+        'login_token',
+        'login_token_expires_at',
     ];
 
     public $timestamps = true;
